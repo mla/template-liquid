@@ -20,6 +20,12 @@ Changelog for Perl dist Template::Liquid
   - Parse about a sixth faster: the tag registry is read in place, not
     copied for every block, so a tag registered during a parse is
     visible from then on
+  - Free parsed templates: a node's link to its template is now weak, and
+    nodes no longer keep a link to their parent, so a parse tree is not a
+    reference cycle that outlives the template with every variable passed to
+    render() still attached
+  - Tags written outside this dist have their template and parent links
+    weakened when they are created; see Template::Liquid::Tag
 
 1.0.23 2023-09-25T22:13:36Z
 
