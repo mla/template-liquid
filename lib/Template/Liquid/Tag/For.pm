@@ -29,28 +29,24 @@ sub new {
                    fatal   => 1
         }
         if !defined $args->{'attrs'};
-    if ($args->{'attrs'} !~ qr[^([\w\.]+)\s+in\s+(.+?)(?:\s+(.*)\s*?)?$]o) {
-        raise Template::Liquid::Error {
+
+    # var in collection, then reversed and key: value options, commas
+    # optional, as in Ruby Liquid. A collection may be a range in parentheses.
+    if ($args->{'attrs'}
+        !~ m[^\s*([\w\.]+)\s+in\s+(\([^()]*\)|[^\s,]+)\s*,?\s*(.*?)\s*$]so)
+    {   raise Template::Liquid::Error {
                        template => $args->{template},
                        type     => 'Syntax',
                        message => 'Bad argument list in ' . $args->{'markup'},
                        fatal   => 1
         };
     }
-    my ($var, $range, $attr) = ($1, $2, $3 || '');
-    my $reversed = $attr =~ s[^reversed\b][]o ? 1 : 0;
-    my %attr     = map {
-
-        #my $blah = $_;
-        #my ($k, $v)
-        #    = grep { defined $_ }
-        #    $_
-        #    =~ m[$Template::Liquid::Utility::VariableFilterArgumentParser]g;
-        #use Data::Dump;
-        ##ddx [$k, $v];
-        my ($k, $v) = $_ =~ m[$Template::Liquid::Utility::TagAttributes]g;
-        { $k => $v };
-    } grep { defined && length } split qr[\s+]o, $attr || '';
+    my ($var, $range, $attr) = ($1, $2, $3);
+    my $reversed = $attr =~ s[^reversed\b\s*,?\s*][]o ? 1 : 0;
+    my %attr     = $attr
+        =~ m[(\w[\w\-]*)\s*:\s*($Template::Liquid::Utility::QuotedFragment)]g;
+    $attr{sorted} = undef
+        if !exists $attr{sorted} && $attr =~ m[(?:^|[\s,])sorted(?:$|[\s,])];
     my $s = bless {attributes      => \%attr,
                    collection_name => $range,
                    name            => $var . '-' . $range,
@@ -80,15 +76,20 @@ sub render {
         : ();
     $sorted = 'key'
         if (defined $sorted && (($sorted ne 'key') && ($sorted ne 'value')));
+
+    # offset: continue resumes where the last loop over the same collection
+    # stopped, as in Ruby Liquid.
     my $offset
-        = defined $attr->{'offset'}
-        ? $s->{template}{context}->get($attr->{'offset'})
-        : ();
+        = !defined $attr->{'offset'} ? ()
+        : $attr->{'offset'} eq 'continue'
+        ? $s->{template}{for_offsets}{$s->{name}} // 0
+        : $s->{template}{context}->get($attr->{'offset'});
     my $limit
         = defined $attr->{'limit'}
         ? $s->{template}{context}->get($attr->{'limit'})
         : ();
     my $list = $s->{template}{context}->get($range);
+    $list = [] if defined $list && !ref $list && $list eq '';
     my $type = 'ARRAY';
 
     #warn $list;
@@ -136,11 +137,13 @@ sub render {
         @$list  = reverse @$list if $reversed;
         $limit  = defined $limit  ? $limit  : scalar @$list;
         $offset = defined $offset ? $offset : 0;
+        $s->{template}{for_offsets}{$s->{name}} = $offset + @$list;
     }
     return $s->{template}{context}->stack(
         sub {
             my $return = '';
             my $steps  = $#$list;
+            my $parent = $s->{template}{context}->get('forloop');
             $_undef_list = 1 if $steps == -1;
             my $nodes = $s->{'blocks'}[$_undef_list]{'nodelist'};
         FOR: for my $index (0 .. $steps) {
@@ -148,11 +151,12 @@ sub render {
                     ->set($s->{'variable_name'}, $list->[$index]);
                 $s->{template}{context}->set(
                                        'forloop',
-                                       {length => $steps + 1,
-                                        limit  => $limit,
-                                        offset => $offset,
-                                        name   => $s->{'name'},
-                                        first  => ($index == 0 ? !!1 : !1),
+                                       {parentloop => $parent,
+                                        length     => $steps + 1,
+                                        limit      => $limit,
+                                        offset     => $offset,
+                                        name       => $s->{'name'},
+                                        first => ($index == 0 ? !!1 : !1),
                                         last => ($index == $steps ? !!1 : !1),
                                         index   => $index + 1,
                                         index0  => $index,

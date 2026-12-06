@@ -103,6 +103,12 @@ sub _equal {    # XXX - Pray we don't have a recursive data structure...
     return !defined $r if !defined $l;
     return !1          if !defined $r;
     my $ref_l = ref $l;
+
+    # The same list or hash, which may hold itself (self does).
+    return !!1
+        if $ref_l
+        && ref $r
+        && Scalar::Util::refaddr($l) == Scalar::Util::refaddr($r);
     return !1 if $ref_l ne ref $r;
     if (!$ref_l) {
         return
@@ -123,8 +129,9 @@ sub _equal {    # XXX - Pray we don't have a recursive data structure...
         my %temp = %$r;
         for my $key (keys %$l) {
             return 0
-                unless exists $temp{$key} and
-                defined($l->{$key}) eq defined($temp{$key}) and
+                unless exists $temp{$key}
+                and defined($l->{$key}) eq defined($temp{$key})
+                and
                 (defined $temp{$key} ? _equal($temp{$key}, $l->{$key}) : !!1);
             delete $temp{$key};
         }

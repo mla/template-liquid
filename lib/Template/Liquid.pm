@@ -58,8 +58,9 @@ sub parse {
 sub render {
     my ($s, %assigns) = @_;
     my $result;
-    $s->{break}     = $s->{continue} = 0;
-    $s->{ifchanged} = undef;
+    $s->{break}       = $s->{continue} = 0;
+    $s->{ifchanged}   = undef;
+    $s->{for_offsets} = {};
     if (!$s->{context}) {
         $s->{context}
             = Template::Liquid::Context->new(template => $s,

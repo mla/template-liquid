@@ -143,63 +143,112 @@ sub get {
     return !1  if $var eq 'false';
     return !!1 if $var eq 'true';
 
-    if ($var =~ m[^\((\S+)\s*\.\.\s*(\S+)\)$]o) {
-        return $s->_range($var, scalar $s->get($1), scalar $s->get($2));
+    if ($var =~ m[^\(\s*(\S+?)\s*\.\.\s*(\S+?)\s*\)$]o) {
+        my ($first, $last) = (scalar $s->get($1), scalar $s->get($2));
+
+        # Ends are integers, as in Ruby Liquid, except two words, which count
+        # as Perl's .. counts them: ("a".."e").
+        ($first, $last) = (_integer($first), _integer($last))
+            if grep { !defined || ref || !m[\A[a-zA-Z]+[0-9]*\z] } $first,
+            $last;
+        return $s->_range($var, $first, $last);
     }
 
-#    print STDERR "DEBUG:var=$var. about to get 1 and 2 from regex";
-# return $s->get($1)->[$2] if $var =~ m'^(.+)\[(\d+)\]$'o; # array index  myvar[2]
-    if ($var =~ m'^(.+)\[(\d+)\]$'o) {
+    # A name, then any number of .key and [expression], as Ruby Liquid's
+    # VariableLookup scans them: the dots and spaces between are not read.
+    my (@keys, $named);
+    for my $step (_lookup_steps($var)) {
+        my ($kind, $text) = @$step;
+        $named //= $kind eq 'name';
+        $text =~ s[^\s+|\s+$][]g if $kind ne 'name';
+        my $key = $kind eq 'name' ? $text : scalar $s->get($text);
 
-        #	    print STDERR "DEBUG:array index. var=$var. 1=$1,2=$2";
-        my $arr = $s->get($1);
-        return $arr->[$2] if $arr;
-        return;    # return if nothing
+        # A bare word naming no variable, or one holding no usable key, is the
+        # key itself: hash[key]. Ruby Liquid finds nothing there.
+        $key = $text
+            if (!defined $key || ref $key)
+            && $kind ne 'name'
+            && $text =~ m[\A[\w\-]+\??\z];
+        CORE::push @keys, $key;
     }
-
-    # return $s->get($1)->{$2} if $var =~ m'^(.+)\[(.+)\]$'o;
-    if ($var =~ m'^(.+)\[(.+)\]$'o) {
-
-        #	    print STDERR "DEBUG:obj property. var=$var. 1=$1,2=$2";
-        my $obj = $s->get($1);
-        return $obj->{$2} if $obj;
-        return;    # return if nothing
-    }
-STEP: while (@path) {
-        my $crumb   = shift @path;
+    return if !@keys;
+    shift @keys
+        if $named && $keys[0] eq 'self' && !exists $$cursor->{self};
+STEP: while (@keys) {
+        my $crumb = shift @keys;
+        return if !defined $crumb;
         my $reftype = ref $$cursor;
         if (Scalar::Util::blessed($$cursor) && $$cursor->can($crumb)) {
             my $can = $$cursor->can($crumb);
             my $val = $can->($$cursor);
-            return $val if !scalar @path;
+            return $val if !@keys;
             $cursor = \$val;
             next STEP;
         }
         elsif ($reftype eq 'HASH') {
             if (exists $$cursor->{$crumb}) {
-                return $$cursor->{$crumb} if !@path;
+                return $$cursor->{$crumb} if !@keys;
                 $cursor = \$$cursor->{$crumb};
                 next STEP;
             }
 
             # A key of that name comes first, as in Ruby Liquid.
-            return scalar keys %{$$cursor} if $crumb eq 'size' && !@path;
+            return scalar keys %{$$cursor} if $crumb eq 'size' && !@keys;
             return ();
         }
         elsif ($reftype eq 'ARRAY') {
-            return scalar @{$$cursor} if $crumb eq 'size';
+            return scalar @{$$cursor} if $crumb eq 'size' && !@keys;
             $crumb = 0          if $crumb eq 'first';
             $crumb = $#$$cursor if $crumb eq 'last';
-            return ()                 if $crumb =~ m[\D]o;
-            return ()                 if scalar @$$cursor < $crumb;
-            return $$cursor->[$crumb] if !scalar @path;
+            return () if $crumb !~ m[\A-?\d+\z];
+            return () if $crumb >= @$$cursor || -$crumb > @$$cursor;
+            return $$cursor->[$crumb] if !@keys;
             $cursor = \$$cursor->[$crumb];
             next STEP;
         }
         return length $$cursor
-            if $crumb eq 'size' && !@path && defined $$cursor && !$reftype;
+            if $crumb eq 'size' && !@keys && defined $$cursor && !$reftype;
         return ();
     }
+    return $$cursor;
+}
+
+# The steps of a variable lookup, as [name => 'key'] or [expression => '...'],
+# for the text between a pair of brackets (pairs nest). One pass pairs the
+# brackets, so an unpaired [ is skipped, as Ruby Liquid's scan skips it,
+# without searching the rest of the text again.
+sub _lookup_steps {
+    my $var = shift;
+    my (%close, @open);
+    for my $i (0 .. length($var) - 1) {
+        my $c = substr $var, $i, 1;
+        if    ($c eq '[')          { CORE::push @open, $i }
+        elsif ($c eq ']' && @open) { $close{CORE::pop @open} = $i }
+    }
+    my @steps;
+    pos($var) = 0;
+    while (pos($var) < length $var) {
+        my $at = pos $var;
+        if (defined(my $end = $close{$at})) {
+            CORE::push @steps,
+                [expression => substr $var, $at + 1, $end - $at - 1];
+            pos($var) = $end + 1;
+        }
+        elsif ($var =~ m[\G([\w\-]+\??)]gc) {
+            CORE::push @steps, [name => $1];
+        }
+        else { pos($var) = $at + 1 }
+    }
+    return @steps;
+}
+
+# A range's end as Ruby Liquid reads it: a number truncated to an integer, a
+# string as its leading integer, anything else as 0.
+sub _integer {
+    my $x = shift;
+    return 0      if !defined $x || ref $x;
+    return int $x if Scalar::Util::looks_like_number($x);
+    return $x =~ m[\A\s*([-+]?\d+)] ? $1 + 0 : 0;
 }
 
 sub set {

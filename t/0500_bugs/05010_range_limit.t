@@ -27,7 +27,9 @@ like render("{% for i in ($_) limit:1 %}{% endfor %}"),
     qr/^died: .*\[Range\]/, "($_) is limited too"
     for '+1..5000', '1.0..5000', '1..5000.0', '"a".."zzz"';
 is render(q[{% for i in ('00'..'03') %}{{ i }},{% endfor %}]),
-    '00,01,02,03,', 'a range is still the list Perl gives: text';
+    '0,1,2,3,', 'ends are integers, as in Ruby Liquid';
+is render(q[{% for i in ('a'..'e') %}{{ i }}{% endfor %}]), 'abcde',
+    'except two words, counted as Perl counts them';
 is render('{% for i in (1.5..3) %}{{ i }},{% endfor %}'), '1,2,3,',
     'fractions';
 is render('{% for i in (undefined..1) %}{{ i }},{% endfor %}'), '0,1,',
