@@ -28,6 +28,7 @@ use Template::Liquid::Tag::Echo;
 use Template::Liquid::Tag::Doc;
 use Template::Liquid::Tag::Liquid;
 use Template::Liquid::Tag::Ifchanged;
+use Template::Liquid::Tag::Tablerow;
 sub register_filter { $filters{$_} = scalar caller for @_ }
 sub filters         {%filters}
 

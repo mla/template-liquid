@@ -25,6 +25,7 @@ lib/Template/Liquid/Tag/If.pm
 lib/Template/Liquid/Tag/Ifchanged.pm
 lib/Template/Liquid/Tag/Liquid.pm
 lib/Template/Liquid/Tag/Raw.pm
+lib/Template/Liquid/Tag/Tablerow.pm
 lib/Template/Liquid/Tag/Unless.pm
 lib/Template/Liquid/Utility.pm
 lib/Template/Liquid/Variable.pm
