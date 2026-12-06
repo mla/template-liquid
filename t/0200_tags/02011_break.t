@@ -4,12 +4,11 @@ use lib qw[../../lib ../../blib/lib];
 use Test::More;    # Requires 0.94 as noted in Build.PL
 use Template::Liquid;
 #
+# Outside any loop, it ends the template, as in Ruby Liquid.
 is( Template::Liquid->parse(
-                       <<'INPUT')->render(), <<'EXPECTED', 'no-op on render');
+               <<'INPUT')->render(), '', 'outside a loop, ends the template');
 {% continue %}
 INPUT
-
-EXPECTED
 #
 my %assigns = (array => {items => [1 .. 10]});
 is( Template::Liquid->parse(

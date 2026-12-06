@@ -24,6 +24,10 @@ use Template::Liquid::Tag::If;
 use Template::Liquid::Tag::Increment;
 use Template::Liquid::Tag::Raw;
 use Template::Liquid::Tag::Unless;
+use Template::Liquid::Tag::Echo;
+use Template::Liquid::Tag::Doc;
+use Template::Liquid::Tag::Liquid;
+use Template::Liquid::Tag::Ifchanged;
 sub register_filter { $filters{$_} = scalar caller for @_ }
 sub filters         {%filters}
 
@@ -54,6 +58,8 @@ sub parse {
 sub render {
     my ($s, %assigns) = @_;
     my $result;
+    $s->{break}     = $s->{continue} = 0;
+    $s->{ifchanged} = undef;
     if (!$s->{context}) {
         $s->{context}
             = Template::Liquid::Context->new(template => $s,

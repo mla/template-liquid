@@ -34,7 +34,11 @@ NODE: while (defined(my $token = shift @{$tokens})) {
             my ($tag, $attrs) = (split ' ', $tag_markup, 2);
             my $package = $_tags->{$tag};
             my $call    = $package ? $package->can('new') : ();
-            if (defined $call) {
+            if (!defined $call && $tag =~ m[^#]) {
+
+                # {% # ... %} is a comment, as in Ruby Liquid.
+            }
+            elsif (defined $call) {
                 my $_tag = $call->($package,
                                    {template => $s->{template},
                                     parent   => $s,
@@ -87,31 +91,7 @@ NODE: while (defined(my $token = shift @{$tokens})) {
             }
         }
         elsif (defined $var_markup) {
-            my ($variable, $filters) = split qr[\s*\|\s*]o, $var_markup, 2;
-            my @filters;
-            for my $filter (split $Template::Liquid::Utility::FilterSeparator,
-                            $filters || '') {
-                my ($filter, $args)
-                    = split
-                    $Template::Liquid::Utility::FilterArgumentSeparator,
-                    $filter, 2;
-                $filter =~ s[\s*$][]o;    # XXX - the splitter should clean...
-                $filter =~ s[^\s*][]o;    # XXX -  ...this up for us.
-                my @args
-                    = !defined $args ? () : grep { defined $_ }
-                    $args
-                    =~ m[$Template::Liquid::Utility::VariableFilterArgumentParser]g;
-                push @filters, [$filter, \@args];
-            }
-            push @{$s->{'nodelist'}},
-                Template::Liquid::Variable->new(
-                                               {template => $s->{template},
-                                                parent   => $s,
-                                                markup   => $token,
-                                                variable => $variable,
-                                                filters  => \@filters
-                                               }
-                );
+            push @{$s->{'nodelist'}}, $s->_variable($var_markup, $token);
         }
         else {
             push @{$s->{'nodelist'}}, $token;
@@ -119,6 +99,33 @@ NODE: while (defined(my $token = shift @{$tokens})) {
         $s->_move_cursor($token);
     }
     return $s;
+}
+
+# The node for an output, "name | filter: args | ...", as in {{ }} and echo.
+sub _variable {
+    my ($s, $markup, $token) = @_;
+    my ($variable, $filters) = split qr[\s*\|\s*]o, $markup, 2;
+    my @filters;
+    for my $filter (split $Template::Liquid::Utility::FilterSeparator,
+                    $filters || '') {
+        my ($filter, $args)
+            = split $Template::Liquid::Utility::FilterArgumentSeparator,
+            $filter, 2;
+        $filter =~ s[\s*$][]o;    # XXX - the splitter should clean...
+        $filter =~ s[^\s*][]o;    # XXX -  ...this up for us.
+        my @args
+            = !defined $args ? () : grep { defined $_ }
+            $args =~ m[$Template::Liquid::Utility::VariableFilterArgumentParser]g;
+        push @filters, [$filter, \@args];
+    }
+    return
+        Template::Liquid::Variable->new({template => $s->{template},
+                                         parent   => $s,
+                                         markup   => $token,
+                                         variable => $variable,
+                                         filters  => \@filters
+                                        }
+        );
 }
 
 # Keeps the template's line and column, for error messages, past $token.
@@ -152,6 +159,10 @@ sub render {
     for my $node (@{$s->{'nodelist'}}) {
         my $rendering = ref $node ? $node->render() : $node;
         $return .= defined $rendering ? $rendering : '';
+
+        # A break or continue ends the block it is in; one outside any loop
+        # ends the template, as in Ruby Liquid.
+        last if $s->{template}{break} || $s->{template}{continue};
     }
     return $return;
 }

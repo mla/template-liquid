@@ -29,11 +29,13 @@ sub new {
         }
         if !defined $args->{'attrs'} || $args->{'attrs'} !~ m[\S$]o;
     my ($name, $s);
-    if ($args->{'attrs'} =~ m[^\s*(.+?)\s*\:\s*(.*)$]o) {    # Named syntax
+    if ($args->{'attrs'}
+        =~ m[^\s*("[^"]*"|'[^']*'|[^"'\s,:][^"',:]*?)\s*\:\s*(.*)$]o)
+    {    # Named syntax: a quoted name, or one with no quote or comma in it
         ($name, $args->{'attrs'}) = ($1, $2);
         $name = $2 if $name =~ m[^(['"])(.+)\1$];
     }
-    elsif ($args->{'attrs'} =~ m[^(.+)$]o) {                 # Simple syntax
+    elsif ($args->{'attrs'} =~ m[^(.+)$]o) {    # Simple syntax
         $name = $args->{'attrs'};
     }
     else {
