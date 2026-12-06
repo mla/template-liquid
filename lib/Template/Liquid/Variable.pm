@@ -2,6 +2,7 @@ package Template::Liquid::Variable;
 our $VERSION = '1.0.23';
 use strict;
 use warnings;
+use Scalar::Util ();
 use base 'Template::Liquid::Document';
 use Template::Liquid::Error;
 
@@ -28,6 +29,23 @@ sub new {
         }
         if !defined $args->{'variable'};
     return bless $args, $class;
+}
+
+# Perl's own true and false (5.36 and later can tell them from 1 and ''), and
+# JSON's, print as Ruby Liquid prints true and false.
+my $is_bool = $] >= 5.036
+    ? do {
+    no strict 'refs';
+    my $builtin = \&{'builtin::is_bool'};
+    sub { no warnings; $builtin->($_[0]) }
+    }
+    : sub { !1 };
+
+sub _is_bool {
+    my $value = shift;
+    return !!1
+        if Scalar::Util::blessed($value) && $value->isa('JSON::PP::Boolean');
+    return $is_bool->($value);
 }
 
 sub render {
@@ -63,6 +81,7 @@ sub render {
     }
 
     #warn '---> ' . $s->{variable} . ' ===> ' .$val;
+    return $val ? 'true' : 'false' if _is_bool($val);
     return join '', @$val      if ref $val eq 'ARRAY';
     return join '', keys %$val if ref $val eq 'HASH';
     return $val;

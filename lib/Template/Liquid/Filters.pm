@@ -2,6 +2,7 @@ package Template::Liquid::Filters;
 our $VERSION = '1.0.23';
 use strict;
 use warnings;
+use Scalar::Util ();
 
 sub import {
     Template::Liquid::register_filter(
@@ -21,9 +22,62 @@ sub import {
             times truncate truncatewords
             uniq upcase url_decode url_encode
             where
+            has find find_index reject sum replace_last remove_last
             money stock_price
         ]
     );
+}
+
+
+# A number as Ruby Liquid's to_number reads it, and whether it is a float: a
+# string with a decimal point, or a number that prints with one, is a float;
+# any other string is its leading integer, or 0.
+sub _number {
+    my $x = shift;
+    return (0,      !1)  if !defined $x || ref $x;
+    return ($x + 0, !!1) if $x =~ m[\A\s*[-+]?\d+\.\d+\s*\z];
+    return ($x + 0, !!1)
+        if Scalar::Util::looks_like_number($x) && $x =~ m[[.eE]];
+    return ($1 + 0, !1) if $x =~ m[\A\s*([-+]?\d+)];
+    return (0,      !1);
+}
+
+# A number as Ruby prints it: a float always has a decimal point.
+sub _show {
+    my ($n, $float) = @_;
+    return $n if !$float;
+    my $s = sprintf '%.15g', $n;
+    return $s =~ m[[.eEnN]] ? $s : "$s.0";
+}
+
+# $op applied to two numbers read as _number reads them; a float in either
+# makes the result a float.
+sub _arithmetic {
+    my ($x, $y, $op) = @_;
+    my ($l, $lf) = _number($x);
+    my ($r, $rf) = _number($y);
+    return _show($op->($l, $r, $lf || $rf), $lf || $rf);
+}
+
+# An element's property, which may be a path: "title.content".
+sub _property {
+    my ($item, $path) = @_;
+    for my $key (split m[\.], $path) {
+        return if ref $item ne 'HASH';
+        $item = $item->{$key};
+    }
+    return $item;
+}
+
+# The elements of a list whose property is true, or equals $value.
+sub _matching {
+    my ($list, $key, $value) = @_;
+    my @items = ref $list eq 'ARRAY' ? @$list : defined $list ? ($list) : ();
+    return @items if !defined $key || $key eq '';
+    return grep {
+        my $v = _property($_, $key);
+        defined $value ? defined $v && $v eq $value : !!$v
+    } @items;
 }
 
 =pod
@@ -188,8 +242,8 @@ The output of this template would look like this:
 =cut
 
 sub compact {
-    my ($list) = @_;
-    [grep { defined $_ } @$list];
+    my ($list, $key) = @_;
+    return [grep { defined(defined $key ? _property($_, $key) : $_) } @$list];
 }
 
 =head2 C<concat>
@@ -277,13 +331,18 @@ caching or static site generation is involved.
 sub date {
     CORE::state $DateTimeFormatNatural;
     my ($x, $y) = @_;
+    my $input = $x;
     $x = time() if lc $x eq 'now' || lc $x eq 'today';
     if (ref $x ne 'DateTime' && $x =~ m[\D]) {    # Any non-digit
-        if (!defined $DateTimeFormatNatural) {
+        $DateTimeFormatNatural //= eval {
             require DateTime::Format::Natural;
-            $DateTimeFormatNatural = DateTime::Format::Natural->new();
-        }
+            DateTime::Format::Natural->new();
+        } || 0;
+
+        # Text that is not a date comes back as it was, as in Ruby Liquid.
+        return $input if !$DateTimeFormatNatural;
         $x = $DateTimeFormatNatural->parse_datetime($x);
+        return $input if !$DateTimeFormatNatural->success;
     }
     #
     $y = defined $y ? $y : '%c';
@@ -352,20 +411,9 @@ point numbers.
 =cut
 
 sub divided_by {
-    my ($x, $y) = @_;
-    my $r    = $x / $y;
-    my ($_x) = $x =~ m[\.(\d+)$];
-    my ($_y) = $y =~ m[\.(\d+)$];
-    my ($_r) = $r =~ m[\.(\d+)$];
-    $_x //= '';
-    $_y //= '';
-    $_r //= '';
-    my $_lx = length $_x;
-    my $_ly = length $_y;
-    my $_lr = length $_r;
-    ($_lx || $_ly)
-        ? (sprintf '%0.' . ([sort $_lr, 1]->[-1]) . 'f', $r)
-        : int $r;
+    require POSIX;
+    _arithmetic(@_[0, 1],
+                sub { $_[2] ? $_[0] / $_[1] : POSIX::floor($_[0] / $_[1]) });
 }
 
 =head2 C<downcase>
@@ -489,6 +537,7 @@ separator.
 
 sub join {
     my ($x, $y) = @_;
+    $y = ' ' if !defined $y;
     return CORE::join($y, @{$x})      if ref $x eq 'ARRAY';
     return CORE::join($y, keys %{$x}) if ref $x eq 'HASH';
     return $x;
@@ -564,7 +613,13 @@ The output of this template would look like this:
 
 sub map {
     my ($list, $key) = @_;
-    [map { $_->{$key} } @$list];
+
+    # A hash or a string is one item, and nested lists are flattened, as in
+    # Ruby Liquid.
+    my @items = ref $list eq 'ARRAY' ? @$list : defined $list ? ($list) : ();
+    @items = CORE::map { ref $_ eq 'ARRAY' ? @$_ : $_ } @items
+        while grep { ref $_ eq 'ARRAY' } @items;
+    return [CORE::map { ref $_ eq 'HASH' ? $_->{$key} : undef } @items];
 }
 
 =head2 C<minus>
@@ -580,10 +635,7 @@ Subtracts a number from another number.
 =cut
 
 sub minus {
-    my ($x, $y) = @_;
-    $x ||= 0;
-    return $x =~ m[^[\+-]?(\d*\.)?\d+?$]o &&
-        $y =~ m[^[\+-]?(\d*\.)?\d+?$]o ? $x - $y : ();
+    _arithmetic(@_[0, 1], sub { $_[0] - $_[1] });
 }
 
 =head2 C<modulo>
@@ -599,9 +651,11 @@ Returns the remainder of a division operation.
 =cut
 
 sub modulo {
-    my ($x, $y) = @_;
     require POSIX;
-    POSIX::fmod($x, $y);
+
+    # The sign follows the divisor's, as Ruby's % does.
+    _arithmetic(@_[0, 1],
+                sub { $_[0] - $_[1] * POSIX::floor($_[0] / $_[1]) });
 }
 
 =head2 C<newline_to_br>
@@ -623,7 +677,7 @@ Replaces each newline (C<\n>) with html break (C<< <br />\n >>).
 
 =cut
 
-sub newline_to_br { my ($x, $y) = @_; $x =~ s[\n][<br />\n]go; return $x; }
+sub newline_to_br { my ($x, $y) = @_; $x =~ s[\r?\n][<br />\n]go; return $x; }
 
 =head2 C<plus>
 
@@ -647,10 +701,7 @@ Please note that integer behavior differs with Perl vs. Ruby so...
 =cut
 
 sub plus {
-    my ($x, $y) = @_;
-    $x ||= 0;
-    return $x =~ m[^[\+-]?(\d*\.)?\d+?$]o &&
-        $y =~ m[^[\+-]?(\d*\.)?\d+?$]o ? $x + $y : $x . $y;
+    _arithmetic(@_[0, 1], sub { $_[0] + $_[1] });
 }
 
 =head2 C<prepend>
@@ -908,21 +959,22 @@ sorting.
 
 sub sort_natural {
     my ($x, $y) = @_;
-    return [
-        sort {
-            ($a->{$y} =~ m[\D] || $b->{$y} =~ m[\D])
-                ? $a->{$y} cmp $b->{$y}
-                : $a->{$y} <=> $b->{$y}
-        } @{$x}
-        ]
-        if ref $x eq 'HASH' && defined $y;
+    if (ref $x eq 'ARRAY' && defined $y) {    # by a property, nil last
+        return [
+            sort {
+                my ($l, $r) = (_property($a, $y), _property($b, $y));
+                      !defined $l ? (defined $r ? 1 : 0)
+                    : !defined $r ? -1
+                    : lc $l cmp lc $r
+            } @{$x}
+        ];
+    }
     return [
            sort { ($a =~ m[\D] || $b =~ m[\D]) ? lc $a cmp lc $b : $a <=> $b }
                @{$x}
         ]
         if ref $x eq 'ARRAY';
-    return
-        sort { ($a =~ m[\D] || $b =~ m[\D]) ? lc $a cmp lc $b : $a <=> $b }
+    return sort { ($a =~ m[\D] || $b =~ m[\D]) ? lc $a cmp lc $b : $a <=> $b }
         keys %{$x}
         if ref $x eq 'HASH';
     return $x;
@@ -986,9 +1038,12 @@ this is a brain dead way of stripping html.
 
 sub strip_html {
     my ($x, $y) = @_;
-    $x =~ s[<.*?>][]go;
-    $x =~ s[<!--.*?-->][]go;
-    $x =~ s[<script.*?<\/script>][]go;
+
+    # Comments, scripts and styles first: a tag inside one is part of it.
+    $x =~ s[<!--.*?-->][]gso;
+    $x =~ s[<script.*?</script>][]gsio;
+    $x =~ s[<style.*?</style>][]gsio;
+    $x =~ s[<.*?>][]gso;
     return $x;
 }
 
@@ -1002,7 +1057,7 @@ Removes any newline characters (line breaks) from a string.
 
 =cut
 
-sub strip_newlines { my ($x, $y) = @_; $x =~ s[\n][]go; return $x; }
+sub strip_newlines { my ($x, $y) = @_; $x =~ s[\r?\n][]go; return $x; }
 
 =head2 C<times>
 
@@ -1017,26 +1072,7 @@ Simple multiplication or string repetition.
 =cut
 
 sub times {
-    my ($x, $y) = @_;
-
-    #warn sprintf '%s | %s', $x, $y;
-    return unless $y;
-    my $r;
-    $r = $x if $y !~ m[^[\+-]?(\d*\.)?\d+?$]o;
-    return $x x $y if $x !~ m[^[\+-]?(\d*\.)?\d+?$]o;
-    $r = $x * $y unless defined $r;
-    my ($_x) = $x =~ m[\.(\d+)$];
-    my ($_y) = $y =~ m[\.(\d+)$];
-    my ($_r) = $r =~ m[\.(\d+)$];
-    $_x //= '';
-    $_y //= '';
-    $_r //= '';
-    my $_lx = length $_x;
-    my $_ly = length $_y;
-    my $_lr = length $_r;
-    (  ($_lx || $_ly || $_lr)
-     ? (sprintf '%0.' . ([sort $_lx, $_ly, $_lr]->[-1]) . 'f', $r)
-     : $r);
+    _arithmetic(@_[0, 1], sub { $_[0] * $_[1] });
 }
 
 =head2 C<truncate>
@@ -1306,8 +1342,59 @@ shirt in your new fall collection.
 
 sub where {
     my ($list, $key, $value) = @_;
-    [grep { defined $value ? $_->{$key} eq $value : !!$_->{$key} } @$list];
+    return [_matching($list, $key, $value)];
 }
+
+sub reject {
+    my ($list, $key, $value) = @_;
+    my %keep = CORE::map { Scalar::Util::refaddr($_) // $_ => 1 }
+        _matching($list, $key, $value);
+    return [grep { !$keep{Scalar::Util::refaddr($_) // $_} }
+            ref $list eq 'ARRAY' ? @$list : ()];
+}
+
+sub has {
+    my ($list, $key, $value) = @_;
+    return !!(() = _matching($list, $key, $value));
+}
+
+sub find {
+    my ($list, $key, $value) = @_;
+    my ($found) = _matching($list, $key, $value);
+    return $found;
+}
+
+sub find_index {
+    my ($list, $key, $value) = @_;
+    return if ref $list ne 'ARRAY';
+    my %match = CORE::map { Scalar::Util::refaddr($_) // $_ => 1 }
+        _matching($list, $key, $value);
+    for my $i (0 .. $#$list) {
+        return $i
+            if $match{Scalar::Util::refaddr($list->[$i]) // $list->[$i]};
+    }
+    return;
+}
+
+sub sum {
+    my ($list,  $key)   = @_;
+    my ($total, $float) = (0, !1);
+    for my $item (ref $list eq 'ARRAY' ? @$list : ()) {
+        my ($n, $f)
+            = _number(defined $key ? _property($item, $key) : $item);
+        $total += $n;
+        $float ||= $f;
+    }
+    return _show($total, $float);
+}
+
+sub replace_last {
+    my ($x, $y, $z) = @_;
+    my $at = rindex $x, $y;
+    substr($x, $at, length $y) = defined $z ? $z : '' if $at >= 0;
+    return $x;
+}
+sub remove_last { replace_last(@_[0, 1], '') }
 
 =head2 C<money>
 

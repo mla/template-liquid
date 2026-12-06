@@ -396,8 +396,11 @@ is( Template::Liquid->parse(q[{{ 183.357 | minus: 12 }}])->render(),
     '171.357',
     q[{{ 183.357 | minus: 12 }} => 171.357]
 );
+
+# A string that is not a number reads as its leading integer, here 0, as in
+# Ruby Liquid.
 is(Template::Liquid->parse(q[{{ 'Test'|minus:2 }}])->render(),
-    '', q[{{ 'Test'|minus:2 }} => ]);
+    '-2', q[{{ 'Test'|minus:2 }} => -2]);
 is(Template::Liquid->parse(q[{{ 4.3|minus:2.5 }}])->render(),
     '1.8', q[{{ 4.3|minus:2.5 }} => 1.8]);
 is(Template::Liquid->parse(q[{{ -4|minus:2 }}])->render(),
@@ -450,7 +453,7 @@ is(Template::Liquid->parse(q[{{ 15.4| plus:11.83 }}])->render(),
 is(Template::Liquid->parse(q[{{ 15| plus:-11 }}])->render(),
     '4', q[{{ 15| plus:-11 }} => 4]);
 is(Template::Liquid->parse(q[{{ 'W'| plus:'TF' }}])->render(),
-    'WTF', q[{{ 'W'| plus:'TF' }} => WTF]);
+    '0', q[{{ 'W'| plus:'TF' }} => 0]);
 
 # prepend
 is( Template::Liquid->parse(
@@ -686,10 +689,11 @@ is( Template::Liquid->parse(
     q[' B">'],
     q['{{ '<IMG SRC = "foo.gif" ALT = "A > B">'|strip_html }}' => ' B">']
 );
+
+# A comment goes whole, with any tag inside it, as in Ruby Liquid.
 is( Template::Liquid->parse(q['{{ '<!-- <A comment> -->' | strip_html }}'])
         ->render(),
-    q[' -->'],
-    q['{{ '<!-- <A comment> -->'| strip_html }}' => ' -->']
+    q[''], q['{{ '<!-- <A comment> -->'| strip_html }}' => '']
 );
 
 # strip_newlines
@@ -715,10 +719,9 @@ Hellothere
 OUT
 
 # times
-is( Template::Liquid->parse(q[{{ 'foo'| times:4 }}])->render(),
-    'foofoofoofoo',
-    q[{{ 'foo'|times:4 }} => foofoofoofoo]
-);
+# A string that is not a number reads as 0, as in Ruby Liquid.
+is(Template::Liquid->parse(q[{{ 'foo'| times:4 }}])->render(),
+    '0', q[{{ 'foo'|times:4 }} => 0]);
 is(Template::Liquid->parse(q[{{ 5 |times:4 }}])->render(),
     '20', q[{{ 5|times:4 }} => 20]);
 is(Template::Liquid->parse(q[{{ 3 | times: 2 }}])->render(),

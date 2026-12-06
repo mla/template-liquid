@@ -104,10 +104,9 @@ NODE: while (defined(my $token = shift @{$tokens})) {
 # The node for an output, "name | filter: args | ...", as in {{ }} and echo.
 sub _variable {
     my ($s, $markup, $token) = @_;
-    my ($variable, $filters) = split qr[\s*\|\s*]o, $markup, 2;
+    my ($variable, @pipes) = _split_pipes($markup);
     my @filters;
-    for my $filter (split $Template::Liquid::Utility::FilterSeparator,
-                    $filters || '') {
+    for my $filter (@pipes) {
         my ($filter, $args)
             = split $Template::Liquid::Utility::FilterArgumentSeparator,
             $filter, 2;
@@ -126,6 +125,22 @@ sub _variable {
                                          filters  => \@filters
                                         }
         );
+}
+
+# "a | f: '|' | g" is (a, "f: '|'", g): a | inside quotes is part of an
+# argument.
+sub _split_pipes {
+    my $markup = shift;
+    my ($from, @parts) = (0);
+    while ($markup =~ m[("[^"]*"|'[^']*')|\|]g) {
+        next if defined $1;
+        push @parts, substr($markup, $from, $-[0] - $from);
+        $from = $+[0];
+    }
+    push @parts, substr $markup, $from;
+    s[^\s+|\s+$][]g for @parts;
+    pop @parts while @parts > 1 && $parts[-1] eq '';
+    return @parts;
 }
 
 # Keeps the template's line and column, for error messages, past $token.
