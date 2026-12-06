@@ -181,6 +181,9 @@ STEP: while (@path) {
                 $cursor = \$$cursor->{$crumb};
                 next STEP;
             }
+
+            # A key of that name comes first, as in Ruby Liquid.
+            return scalar keys %{$$cursor} if $crumb eq 'size' && !@path;
             return ();
         }
         elsif ($reftype eq 'ARRAY') {
@@ -193,6 +196,8 @@ STEP: while (@path) {
             $cursor = \$$cursor->[$crumb];
             next STEP;
         }
+        return length $$cursor
+            if $crumb eq 'size' && !@path && defined $$cursor && !$reftype;
         return ();
     }
 }

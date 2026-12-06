@@ -4,6 +4,7 @@ require Template::Liquid::Error;
 use base 'Template::Liquid::Block';
 use strict;
 use warnings;
+use Scalar::Util ();
 
 # Makes life easy
 use overload 'bool' => \&is_true, fallback => 1;
@@ -24,7 +25,7 @@ sub new {
         if !defined $args->{'parent'};
     my ($lval, $condition, $rval)
         = ((defined $args->{'attrs'} ? $args->{'attrs'} : '')
-        =~ m[("[^"]+"|'[^']+'|(?:eq|==|ne|!=|lt|<|gt|>|contains|&&|\|\|)|(?:[\w.]+))]go
+        =~ m[("[^"]*"|'[^']*'|(?:eq|==|ne|!=|<>|lt|<=|<|gt|>=|>|contains|&&|\|\|)|(?:[\w.]+))]go
         );
     if (defined $lval) {
         if (!defined $rval && !defined $condition) {
@@ -36,11 +37,14 @@ sub new {
                        parent    => $args->{'parent'}
                 }, $class;
         }
-        elsif ($condition =~ m[^(?:eq|==|ne|!=|lt|<|gt|>|contains|&&|\|\|)$]o)
+        elsif ($condition
+               =~ m[^(?:eq|==|ne|!=|<>|lt|<=|<|gt|>=|>|contains|&&|\|\|)$]o)
         {   $condition = 'eq'   if $condition eq '==';
-            $condition = 'ne'   if $condition eq '!=';
+            $condition = 'ne'   if $condition eq '!=' || $condition eq '<>';
             $condition = 'gt'   if $condition eq '>';
+            $condition = 'ge'   if $condition eq '>=';
             $condition = 'lt'   if $condition eq '<';
+            $condition = 'le'   if $condition eq '<=';
             $condition = '_and' if $condition eq '&&';
             $condition = '_and' if $condition eq 'and';
             $condition = '_or'  if $condition eq '||';
@@ -76,19 +80,28 @@ sub ne { return !$_[0]->eq }    # hashes
 
 sub eq {
     my ($s) = @_;
+    for my $side (['lvalue', 'rvalue'], ['rvalue', 'lvalue']) {
+        next if $s->{$side->[0]} ne 'empty';
+        my $other = $s->_value($side->[1]);
+        return
+              ref $other eq 'ARRAY' ? !@$other
+            : ref $other eq 'HASH'  ? !%$other
+            :   defined $other && !ref $other && $other eq '';
+    }
     return _equal($s->_value('lvalue'), $s->_value('rvalue'));
 }
 
-# A side's value, or its markup where that names nothing. Looked up once: a
-# variable's value is data, never Liquid to evaluate.
+# A side's value, looked up once: a variable's value is data, never Liquid to
+# evaluate. A name that is not set is nil, as in Ruby Liquid.
 sub _value {
     my ($s, $side) = @_;
-    my $value = $s->{template}{context}->get($s->{$side});
-    return defined $value ? $value : $s->{$side};
+    return scalar $s->{template}{context}->get($s->{$side});
 }
 
 sub _equal {    # XXX - Pray we don't have a recursive data structure...
     my ($l, $r) = @_;
+    return !defined $r if !defined $l;
+    return !1          if !defined $r;
     my $ref_l = ref $l;
     return !1 if $ref_l ne ref $r;
     if (!$ref_l) {
@@ -119,27 +132,29 @@ sub _equal {    # XXX - Pray we don't have a recursive data structure...
     }
 }
 
-sub gt {
+# -1, 0 or 1, or undef where the sides do not compare: nil, a list or a hash
+# is neither more nor less than anything, as in Ruby Liquid. Numbers compare
+# as numbers, anything else as text.
+sub _compare {
     my ($s) = @_;
     my ($l, $r) = ($s->_value('lvalue'), $s->_value('rvalue'));
-    return
-          !!(grep {defined} $l, $r)
-        ? (grep {m[\D]o} $l, $r)
-            ? $l gt $r
-            : $l > $r
-        : 0;
+    return if !defined $l || !defined $r || ref $l || ref $r;
+    return Scalar::Util::looks_like_number($l)
+        && Scalar::Util::looks_like_number($r) ? $l <=> $r : $l cmp $r;
 }
-sub lt { return (!$_[0]->gt && !$_[0]->eq) }
+sub gt { my $c = $_[0]->_compare; defined $c && $c > 0 }
+sub ge { my $c = $_[0]->_compare; defined $c && $c >= 0 }
+sub lt { my $c = $_[0]->_compare; defined $c && $c < 0 }
+sub le { my $c = $_[0]->_compare; defined $c && $c <= 0 }
 
 sub contains {
     my ($s) = @_;
-    my $l   = $s->{template}{context}->get($s->{'lvalue'});
-    my $r   = $s->{template}{context}->get($s->{'rvalue'});
-    $r = quotemeta $r;
-    return if defined $r && !defined $l;
-    return defined($l->{$r})       ? 1 : !1 if ref $l eq 'HASH';
-    return (grep { $_ eq $r } @$l) ? 1 : !1 if ref $l eq 'ARRAY';
-    return $l =~ qr[${r}]          ? 1 : !1;
+    my ($l, $r) = ($s->_value('lvalue'), $s->_value('rvalue'));
+    return !1 if !defined $l || !defined $r;
+    return exists $l->{$r}               ? 1 : !1 if ref $l eq 'HASH';
+    return (grep { _equal($_, $r) } @$l) ? 1 : !1 if ref $l eq 'ARRAY';
+    return !1 if ref $l;
+    return index($l, $r) >= 0 ? 1 : !1;
 }
 
 sub _and {

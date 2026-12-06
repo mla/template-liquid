@@ -35,37 +35,35 @@ sub new {
     $s->{'conditions'} = (
         $args->{'tag_name'} eq 'else' ? [1] : sub {    # Oh, what a mess...
             my @conditions
-                = split
-                m/(?:\s+\b(and|or)\b\s+)(?![^"]*"(?:[^"]*"[^"]*")*[^"]*$)/o,
-                $args->{parent}->{tag_name} eq 'for'
-                ? 1
-                : (defined $args->{'attrs'} ? $args->{'attrs'} : '');
+                = _split_logic(
+                          $args->{parent}->{tag_name} eq 'for'
+                          ? 1
+                          : (defined $args->{'attrs'} ? $args->{'attrs'} : '')
+                );
             my @equality;
             while (my $x = shift @conditions) {
                 push @equality,
-                    (
-                    $x
-                        =~ m/(?:\b(and|or)\b)(?![^"]*"(?:[^"]*"[^"]*")*[^"]*$)/o
-                    ? bless({template  => $args->{'template'},
-                             parent    => $s,
-                             condition => $x,
-                             lvalue    => pop @equality,
-                             rvalue    =>
-                                 Template::Liquid::Condition->new(
+                    ($x =~ m/^(?:and|or)$/o
+                     ? bless({template  => $args->{'template'},
+                              parent    => $s,
+                              condition => $x,
+                              lvalue    => pop @equality,
+                              rvalue    =>
+                                  Template::Liquid::Condition->new(
                                           {template => $args->{'template'},
                                            parent   => $s,
                                            attrs    => shift @conditions
                                           }
-                                 )
-                            },
-                            'Template::Liquid::Condition'
-                        )
-                    : Template::Liquid::Condition->new(
+                                  )
+                             },
+                             'Template::Liquid::Condition'
+                         )
+                     : Template::Liquid::Condition->new(
                                           {attrs    => $x,
                                            template => $args->{'template'},
                                            parent   => $s,
                                           }
-                    )
+                     )
                     );
             }
             \@equality;
@@ -73,6 +71,22 @@ sub new {
             ->()
     );
     return $s;
+}
+
+# Conditions and the and/or between them, as a list: "a and b or c" is
+# (a, and, b, or, c). An and or or inside a quoted string, single or double,
+# is part of it.
+sub _split_logic {
+    my $markup = shift;
+    my ($from, @parts) = (0);
+    # (?<!\s) starts a match only where a run of whitespace begins, so each
+    # run is read once.
+    while ($markup =~ m[("[^"]*"|'[^']*')|(?<!\s)\s+\b(and|or)\b\s+]g) {
+        next if !defined $2;
+        push @parts, substr($markup, $from, $-[0] - $from), $2;
+        $from = $+[0];
+    }
+    return @parts, substr $markup, $from;
 }
 1;
 
