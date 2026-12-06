@@ -129,6 +129,18 @@ __DATA__
     },
     {
       "file": "test/unit/condition_unit_test.rb",
+      "line": 23,
+      "left": {
+        "value": 1
+      },
+      "op": ">=",
+      "right": {
+        "value": 1
+      },
+      "want": true
+    },
+    {
+      "file": "test/unit/condition_unit_test.rb",
       "line": 24,
       "left": {
         "value": 2
@@ -148,6 +160,18 @@ __DATA__
       "op": "<=",
       "right": {
         "value": 2
+      },
+      "want": true
+    },
+    {
+      "file": "test/unit/condition_unit_test.rb",
+      "line": 26,
+      "left": {
+        "value": 1
+      },
+      "op": "<=",
+      "right": {
+        "value": 1
       },
       "want": true
     },
@@ -218,6 +242,18 @@ __DATA__
         "value": 1
       },
       "op": "!=",
+      "right": {
+        "value": 1
+      },
+      "want": false
+    },
+    {
+      "file": "test/unit/condition_unit_test.rb",
+      "line": 37,
+      "left": {
+        "value": 1
+      },
+      "op": "<>",
       "right": {
         "value": 1
       },
@@ -484,6 +520,18 @@ __DATA__
       "op": "contains",
       "right": {
         "value": "0"
+      },
+      "want": false
+    },
+    {
+      "file": "test/unit/condition_unit_test.rb",
+      "line": 100,
+      "left": {
+        "value": 0
+      },
+      "op": "contains",
+      "right": {
+        "variable": "not_assigned"
       },
       "want": false
     },

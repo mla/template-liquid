@@ -20,6 +20,20 @@ Changelog for Perl dist Template::Liquid
   - Parse about a sixth faster: the tag registry is read in place, not
     copied for every block, so a tag registered during a parse is
     visible from then on
+  - Closer to Ruby Liquid, checked against its own test suite (622 of 776
+    template cases taken from it now render as Ruby does; 458 on 1.0.23):
+    - Operators >=, <= and <>; a name that is not set is nil, nil == nil,
+      and x == empty; comparisons with nil, a list or a hash are false;
+      numbers compare as numbers; contains compares as == does
+    - Tags echo, liquid, doc, ifchanged, tablerow, and {% # comments %};
+      a break or continue outside a loop ends the template
+    - Filters has, find, find_index, reject, sum, replace_last and
+      remove_last; arithmetic reads numbers as Ruby does, so 'foo' | times: 4
+      is 0 and '1' | plus: '1.0' is 2.0; join separates with a space by
+      default; {{ true }} prints true
+    - Variables: hash["key"], a[b][0], products[var].first, self[key]
+    - for: options with spaces and commas (limit: 4, offset: 2),
+      offset: continue, forloop.parentloop; range ends are integers
 
 1.0.23 2023-09-25T22:13:36Z
 

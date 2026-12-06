@@ -100,6 +100,17 @@ __DATA__
     }
   },
   {
+    "file": "test/integration/assign_test.rb",
+    "line": 53,
+    "expected": "result",
+    "template": "{% assign r = a[ 'b' ] %}{{ r }}",
+    "assigns": {
+      "a": {
+        "b": "result"
+      }
+    }
+  },
+  {
     "file": "test/integration/blank_test.rb",
     "line": 43,
     "expected": "",
@@ -173,6 +184,14 @@ __DATA__
   },
   {
     "file": "test/integration/context_test.rb",
+    "line": 123,
+    "expected": "true",
+    "template": "{% if does_not_exist == nil %}true{% endif %}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/context_test.rb",
     "line": 142,
     "expected": "true",
     "template": "{% if numbers.size == 4 %}true{% endif %}",
@@ -183,6 +202,20 @@ __DATA__
         3,
         4
       ]
+    }
+  },
+  {
+    "file": "test/integration/context_test.rb",
+    "line": 148,
+    "expected": "true",
+    "template": "{% if numbers.size == 4 %}true{% endif %}",
+    "assigns": {
+      "numbers": {
+        "1": 1,
+        "2": 2,
+        "3": 3,
+        "4": 4
+      }
     }
   },
   {
@@ -214,6 +247,17 @@ __DATA__
     "line": 215,
     "expected": "tobi",
     "template": "{{ hash.name }}",
+    "assigns": {
+      "hash": {
+        "name": "tobi"
+      }
+    }
+  },
+  {
+    "file": "test/integration/context_test.rb",
+    "line": 216,
+    "expected": "tobi",
+    "template": "{{ hash[\"name\"] }}",
     "assigns": {
       "hash": {
         "name": "tobi"
@@ -302,6 +346,19 @@ __DATA__
           5
         ]
       }
+    }
+  },
+  {
+    "file": "test/integration/context_test.rb",
+    "line": 254,
+    "expected": "worked",
+    "template": "{{ test[0].test }}",
+    "assigns": {
+      "test": [
+        {
+          "test": "worked"
+        }
+      ]
     }
   },
   {
@@ -460,11 +517,176 @@ __DATA__
   },
   {
     "file": "test/integration/context_test.rb",
+    "line": 287,
+    "expected": "5",
+    "template": "{{ products[\"count\"] }}",
+    "assigns": {
+      "products": {
+        "count": 5,
+        "tags": [
+          "deepsnow",
+          "freestyle"
+        ]
+      }
+    }
+  },
+  {
+    "file": "test/integration/context_test.rb",
+    "line": 288,
+    "expected": "deepsnow",
+    "template": "{{ products[\"tags\"][0] }}",
+    "assigns": {
+      "products": {
+        "count": 5,
+        "tags": [
+          "deepsnow",
+          "freestyle"
+        ]
+      }
+    }
+  },
+  {
+    "file": "test/integration/context_test.rb",
+    "line": 289,
+    "expected": "deepsnow",
+    "template": "{{ products[\"tags\"].first }}",
+    "assigns": {
+      "products": {
+        "count": 5,
+        "tags": [
+          "deepsnow",
+          "freestyle"
+        ]
+      }
+    }
+  },
+  {
+    "file": "test/integration/context_test.rb",
+    "line": 292,
+    "expected": "draft151cm",
+    "template": "{{ product[\"variants\"][0][\"title\"] }}",
+    "assigns": {
+      "product": {
+        "variants": [
+          {
+            "title": "draft151cm"
+          },
+          {
+            "title": "element151cm"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "file": "test/integration/context_test.rb",
+    "line": 293,
+    "expected": "element151cm",
+    "template": "{{ product[\"variants\"][1][\"title\"] }}",
+    "assigns": {
+      "product": {
+        "variants": [
+          {
+            "title": "draft151cm"
+          },
+          {
+            "title": "element151cm"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "file": "test/integration/context_test.rb",
+    "line": 294,
+    "expected": "draft151cm",
+    "template": "{{ product[\"variants\"].first[\"title\"] }}",
+    "assigns": {
+      "product": {
+        "variants": [
+          {
+            "title": "draft151cm"
+          },
+          {
+            "title": "element151cm"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "file": "test/integration/context_test.rb",
+    "line": 295,
+    "expected": "element151cm",
+    "template": "{{ product[\"variants\"].last[\"title\"] }}",
+    "assigns": {
+      "product": {
+        "variants": [
+          {
+            "title": "draft151cm"
+          },
+          {
+            "title": "element151cm"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "file": "test/integration/context_test.rb",
     "line": 299,
     "expected": "baz",
     "template": "{{ foo }}",
     "assigns": {
       "foo": "baz"
+    }
+  },
+  {
+    "file": "test/integration/context_test.rb",
+    "line": 300,
+    "expected": "baz",
+    "template": "{{ self[bar] }}",
+    "assigns": {
+      "foo": "baz",
+      "bar": "foo"
+    }
+  },
+  {
+    "file": "test/integration/context_test.rb",
+    "line": 310,
+    "expected": "deepsnow",
+    "template": "{{ products[var].first }}",
+    "assigns": {
+      "var": "tags",
+      "nested": {
+        "var": "tags"
+      },
+      "products": {
+        "count": 5,
+        "tags": [
+          "deepsnow",
+          "freestyle"
+        ]
+      }
+    }
+  },
+  {
+    "file": "test/integration/context_test.rb",
+    "line": 311,
+    "expected": "freestyle",
+    "template": "{{ products[nested.var].last }}",
+    "assigns": {
+      "var": "tags",
+      "nested": {
+        "var": "tags"
+      },
+      "products": {
+        "count": 5,
+        "tags": [
+          "deepsnow",
+          "freestyle"
+        ]
+      }
     }
   },
   {
@@ -480,6 +702,53 @@ __DATA__
         4,
         5
       ]
+    }
+  },
+  {
+    "file": "test/integration/context_test.rb",
+    "line": 319,
+    "expected": "Hello",
+    "template": "{{ hash[\"first\"] }}",
+    "assigns": {
+      "hash": {
+        "first": "Hello"
+      }
+    }
+  },
+  {
+    "file": "test/integration/context_test.rb",
+    "line": 325,
+    "expected": "draft151cm",
+    "template": "{{ product.variants[0].title }}",
+    "assigns": {
+      "product": {
+        "variants": [
+          {
+            "title": "draft151cm"
+          },
+          {
+            "title": "element151cm"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "file": "test/integration/context_test.rb",
+    "line": 326,
+    "expected": "element151cm",
+    "template": "{{ product.variants[1].title }}",
+    "assigns": {
+      "product": {
+        "variants": [
+          {
+            "title": "draft151cm"
+          },
+          {
+            "title": "element151cm"
+          }
+        ]
+      }
     }
   },
   {
@@ -516,6 +785,14 @@ __DATA__
           }
         ]
       }
+    }
+  },
+  {
+    "file": "test/integration/expression_test.rb",
+    "line": 8,
+    "expected": "true",
+    "template": "{{ true }}",
+    "assigns": {
     }
   },
   {
@@ -593,6 +870,47 @@ __DATA__
   },
   {
     "file": "test/integration/filter_test.rb",
+    "line": 66,
+    "expected": "1 2 3 4",
+    "template": "{{var | join}}",
+    "assigns": {
+      "var": [
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  },
+  {
+    "file": "test/integration/filter_test.rb",
+    "line": 70,
+    "expected": "1 2 3 4",
+    "template": "{{numbers | sort | join}}",
+    "assigns": {
+      "numbers": [
+        2,
+        1,
+        4,
+        3
+      ]
+    }
+  },
+  {
+    "file": "test/integration/filter_test.rb",
+    "line": 71,
+    "expected": "alphabetic as expected",
+    "template": "{{words | sort | join}}",
+    "assigns": {
+      "words": [
+        "expected",
+        "as",
+        "alphabetic"
+      ]
+    }
+  },
+  {
+    "file": "test/integration/filter_test.rb",
     "line": 76,
     "expected": "3",
     "template": "{{value | sort}}",
@@ -602,11 +920,111 @@ __DATA__
   },
   {
     "file": "test/integration/filter_test.rb",
+    "line": 77,
+    "expected": "are flower",
+    "template": "{{arrays | sort | join}}",
+    "assigns": {
+      "arrays": [
+        "flower",
+        "are"
+      ]
+    }
+  },
+  {
+    "file": "test/integration/filter_test.rb",
+    "line": 78,
+    "expected": "Expected case sensitive",
+    "template": "{{case_sensitive | sort | join}}",
+    "assigns": {
+      "case_sensitive": [
+        "sensitive",
+        "Expected",
+        "case"
+      ]
+    }
+  },
+  {
+    "file": "test/integration/filter_test.rb",
+    "line": 87,
+    "expected": "Assert case Insensitive",
+    "template": "{{words | sort_natural | join}}",
+    "assigns": {
+      "words": [
+        "case",
+        "Assert",
+        "Insensitive"
+      ]
+    }
+  },
+  {
+    "file": "test/integration/filter_test.rb",
+    "line": 94,
+    "expected": "A b C",
+    "template": "{{hashes | sort_natural: 'a' | map: 'a' | join}}",
+    "assigns": {
+      "hashes": [
+        {
+          "a": "A"
+        },
+        {
+          "a": "b"
+        },
+        {
+          "a": "C"
+        }
+      ]
+    }
+  },
+  {
+    "file": "test/integration/filter_test.rb",
+    "line": 107,
+    "expected": "a b c",
+    "template": "{{words | compact | join}}",
+    "assigns": {
+      "words": [
+        "a",
+        null,
+        "b",
+        null,
+        "c"
+      ]
+    }
+  },
+  {
+    "file": "test/integration/filter_test.rb",
+    "line": 114,
+    "expected": "A C",
+    "template": "{{hashes | compact: 'a' | map: 'a' | join}}",
+    "assigns": {
+      "hashes": [
+        {
+          "a": "A"
+        },
+        {
+          "a": null
+        },
+        {
+          "a": "C"
+        }
+      ]
+    }
+  },
+  {
+    "file": "test/integration/filter_test.rb",
     "line": 126,
     "expected": "bla blub",
     "template": "{{ var | strip_html }}",
     "assigns": {
       "var": "<b>bla blub</a>"
+    }
+  },
+  {
+    "file": "test/integration/filter_test.rb",
+    "line": 130,
+    "expected": "bla blub",
+    "template": "{{ var | strip_html }}",
+    "assigns": {
+      "var": "<!-- split and some <ul> tag --><b>bla blub</a>"
     }
   },
   {
@@ -634,6 +1052,27 @@ __DATA__
     "template": " {{best_cars}} ",
     "assigns": {
       "best_cars": "bmw"
+    }
+  },
+  {
+    "file": "test/integration/output_test.rb",
+    "line": 46,
+    "expected": "it works!",
+    "template": "{{ site.data.menu[include.menu][include.locale] }}",
+    "assigns": {
+      "site": {
+        "data": {
+          "menu": {
+            "foo": {
+              "bar": "it works!"
+            }
+          }
+        }
+      },
+      "include": {
+        "menu": "foo",
+        "locale": "bar"
+      }
     }
   },
   {
@@ -682,10 +1121,46 @@ __DATA__
     }
   },
   {
+    "file": "test/integration/parsing_quirks_test.rb",
+    "line": 128,
+    "expected": "result",
+    "template": "{{ blank['x'] }}",
+    "assigns": {
+      "blank": {
+        "x": "result"
+      }
+    }
+  },
+  {
+    "file": "test/integration/self_drop_context_test.rb",
+    "line": 69,
+    "expected": "42",
+    "template": "{%- assign s = self -%}\n{%- assign x = 42 %}{{ s.x -}}\n",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/self_drop_context_test.rb",
+    "line": 77,
+    "expected": "42",
+    "template": "{{ self.x }}",
+    "assigns": {
+      "x": 42
+    }
+  },
+  {
     "file": "test/integration/self_drop_context_test.rb",
     "line": 91,
     "expected": "T",
     "template": "{% assign s = self %}{% if s == s %}T{% else %}F{% endif %}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/self_drop_context_test.rb",
+    "line": 95,
+    "expected": "T",
+    "template": "{% assign a = self %}{% assign b = self %}{% if a == b %}T{% else %}F{% endif %}",
     "assigns": {
     }
   },
@@ -720,6 +1195,53 @@ __DATA__
           }
         }
       ]
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 488,
+    "expected": "",
+    "template": "{{ \"foo\" | map: \"__id__\" }}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 489,
+    "expected": "",
+    "template": "{{ \"foo\" | map: \"inspect\" }}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 508,
+    "expected": "4217",
+    "template": "{{ thing | map: \"foo\" | map: \"bar\" }}",
+    "assigns": {
+      "thing": {
+        "foo": [
+          {
+            "bar": 42
+          },
+          {
+            "bar": 17
+          }
+        ]
+      }
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 518,
+    "expected": "42",
+    "template": "{% assign key = 'foo' %}{{ thing | map: key | map: 'bar' }}",
+    "assigns": {
+      "thing": {
+        "foo": {
+          "bar": 42
+        }
+      }
     }
   },
   {
@@ -798,6 +1320,14 @@ __DATA__
   },
   {
     "file": "test/integration/standard_filter_test.rb",
+    "line": 685,
+    "expected": "1 1 1 2",
+    "template": "{{ '1 1 1 1' | replace_last: '1', 2 }}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
     "line": 690,
     "expected": "   ",
     "template": "{{ '1 1 1 1' | remove: 1 }}",
@@ -809,6 +1339,22 @@ __DATA__
     "line": 693,
     "expected": " 1 1 1",
     "template": "{{ '1 1 1 1' | remove_first: 1 }}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 696,
+    "expected": "1 1 1 ",
+    "template": "{{ '1 1 1 1' | remove_last: 1 }}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 700,
+    "expected": "foobar",
+    "template": "{{ 'foo|bar' | remove: '|' }}",
     "assigns": {
     }
   },
@@ -877,6 +1423,15 @@ __DATA__
   },
   {
     "file": "test/integration/standard_filter_test.rb",
+    "line": 720,
+    "expected": "abc",
+    "template": "{{ source | strip_newlines }}",
+    "assigns": {
+      "source": "a\r\nb\nc"
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
     "line": 724,
     "expected": "a<br />\nb<br />\nc",
     "template": "{{ source | newline_to_br }}",
@@ -886,9 +1441,26 @@ __DATA__
   },
   {
     "file": "test/integration/standard_filter_test.rb",
+    "line": 725,
+    "expected": "a<br />\nb<br />\nc",
+    "template": "{{ source | newline_to_br }}",
+    "assigns": {
+      "source": "a\r\nb\nc"
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
     "line": 729,
     "expected": "2",
     "template": "{{ 1 | plus:1 }}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 730,
+    "expected": "2.0",
+    "template": "{{ '1' | plus:'1.0' }}",
     "assigns": {
     }
   },
@@ -995,6 +1567,46 @@ __DATA__
     "line": 756,
     "expected": "12",
     "template": "{{ 3 | times:4 }}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 757,
+    "expected": "0",
+    "template": "{{ 'foo' | times:4 }}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 758,
+    "expected": "6",
+    "template": "{{ '2.1' | times:3 | replace: '.','-' | plus:0}}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 759,
+    "expected": "7.25",
+    "template": "{{ 0.0725 | times:100 }}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 760,
+    "expected": "-7.25",
+    "template": "{{ \"-0.0725\" | times:100 }}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 761,
+    "expected": "7.25",
+    "template": "{{ \"-0.0725\" | times: -100 }}",
     "assigns": {
     }
   },
@@ -1228,6 +1840,341 @@ __DATA__
   },
   {
     "file": "test/integration/standard_filter_test.rb",
+    "line": 895,
+    "expected": "abc",
+    "template": "{{ 'abc' | date: '%D' }}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 909,
+    "expected": "beta gamma",
+    "template": "{{ array | reject: 'ok' | map: 'handle' | join: ' ' }}",
+    "assigns": {
+      "array": [
+        {
+          "handle": "alpha",
+          "ok": true
+        },
+        {
+          "handle": "beta",
+          "ok": false
+        },
+        {
+          "handle": "gamma",
+          "ok": false
+        },
+        {
+          "handle": "delta",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 923,
+    "expected": "beta gamma",
+    "template": "{{ array | reject: 'ok', true | map: 'handle' | join: ' ' }}",
+    "assigns": {
+      "array": [
+        {
+          "handle": "alpha",
+          "ok": true
+        },
+        {
+          "handle": "beta",
+          "ok": false
+        },
+        {
+          "handle": "gamma",
+          "ok": false
+        },
+        {
+          "handle": "delta",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 937,
+    "expected": "alpha delta",
+    "template": "{{ array | reject: 'ok', false | map: 'handle' | join: ' ' }}",
+    "assigns": {
+      "array": [
+        {
+          "handle": "alpha",
+          "ok": true
+        },
+        {
+          "handle": "beta",
+          "ok": false
+        },
+        {
+          "handle": "gamma",
+          "ok": false
+        },
+        {
+          "handle": "delta",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 950,
+    "expected": "true",
+    "template": "{{ array | has: 'ok' }}",
+    "assigns": {
+      "array": [
+        {
+          "handle": "alpha",
+          "ok": true
+        },
+        {
+          "handle": "beta",
+          "ok": false
+        },
+        {
+          "handle": "gamma",
+          "ok": false
+        },
+        {
+          "handle": "delta",
+          "ok": false
+        }
+      ]
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 951,
+    "expected": "true",
+    "template": "{{ array | has: 'ok', true }}",
+    "assigns": {
+      "array": [
+        {
+          "handle": "alpha",
+          "ok": true
+        },
+        {
+          "handle": "beta",
+          "ok": false
+        },
+        {
+          "handle": "gamma",
+          "ok": false
+        },
+        {
+          "handle": "delta",
+          "ok": false
+        }
+      ]
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 964,
+    "expected": "false",
+    "template": "{{ array | has: 'ok' }}",
+    "assigns": {
+      "array": [
+        {
+          "handle": "alpha",
+          "ok": false
+        },
+        {
+          "handle": "beta",
+          "ok": false
+        },
+        {
+          "handle": "gamma",
+          "ok": false
+        },
+        {
+          "handle": "delta",
+          "ok": false
+        }
+      ]
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 965,
+    "expected": "false",
+    "template": "{{ array | has: 'ok', true }}",
+    "assigns": {
+      "array": [
+        {
+          "handle": "alpha",
+          "ok": false
+        },
+        {
+          "handle": "beta",
+          "ok": false
+        },
+        {
+          "handle": "gamma",
+          "ok": false
+        },
+        {
+          "handle": "delta",
+          "ok": false
+        }
+      ]
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 977,
+    "expected": "Product not found.",
+    "template": "{%- assign has_product = products | has: 'title.content', 'Not found' -%}\n{%- unless has_product -%}\n  Product not found.\n{%- endunless -%}\n",
+    "assigns": {
+      "products": [
+
+      ]
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 991,
+    "expected": "true",
+    "template": "{{ array | has: 'ok', false }}",
+    "assigns": {
+      "array": [
+        {
+          "handle": "alpha",
+          "ok": true
+        },
+        {
+          "handle": "beta",
+          "ok": false
+        },
+        {
+          "handle": "gamma",
+          "ok": false
+        },
+        {
+          "handle": "delta",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 1005,
+    "expected": "false",
+    "template": "{{ array | has: 'ok', false }}",
+    "assigns": {
+      "array": [
+        {
+          "handle": "alpha",
+          "ok": true
+        },
+        {
+          "handle": "beta",
+          "ok": true
+        },
+        {
+          "handle": "gamma",
+          "ok": true
+        },
+        {
+          "handle": "delta",
+          "ok": true
+        }
+      ]
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 1023,
+    "expected": "Alpine jacket",
+    "template": "{%- assign product = products | find: 'price', 3999 -%}\n{{- product.title -}}\n",
+    "assigns": {
+      "products": [
+        {
+          "title": "Pro goggles",
+          "price": 1299
+        },
+        {
+          "title": "Thermal gloves",
+          "price": 1499
+        },
+        {
+          "title": "Alpine jacket",
+          "price": 3999
+        },
+        {
+          "title": "Mountain boots",
+          "price": 3899
+        },
+        {
+          "title": "Safety helmet",
+          "price": 1999
+        }
+      ]
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 1035,
+    "expected": "Product not found.",
+    "template": "{%- assign product = products | find: 'title.content', 'Not found' -%}\n{%- unless product -%}\n  Product not found.\n{%- endunless -%}\n",
+    "assigns": {
+      "products": [
+
+      ]
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 1053,
+    "expected": "2",
+    "template": "{%- assign index = products | find_index: 'price', 3999 -%}\n{{- index -}}\n",
+    "assigns": {
+      "products": [
+        {
+          "title": "Pro goggles",
+          "price": 1299
+        },
+        {
+          "title": "Thermal gloves",
+          "price": 1499
+        },
+        {
+          "title": "Alpine jacket",
+          "price": 3999
+        },
+        {
+          "title": "Mountain boots",
+          "price": 3899
+        },
+        {
+          "title": "Safety helmet",
+          "price": 1999
+        }
+      ]
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 1065,
+    "expected": "Index not found.",
+    "template": "{%- assign index = products | find_index: 'title.content', 'Not found' -%}\n{%- unless index -%}\n  Index not found.\n{%- endunless -%}\n",
+    "assigns": {
+      "products": [
+
+      ]
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
     "line": 1079,
     "expected": "alpha delta",
     "template": "{{ array | where: 'ok' | map: 'handle' | join: ' ' }}",
@@ -1249,6 +2196,32 @@ __DATA__
           "handle": "delta",
           "ok": true
         }
+      ]
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 1087,
+    "expected": "alpha beta gamma",
+    "template": "{{ array | where: '' | join: ' ' }}",
+    "assigns": {
+      "array": [
+        "alpha",
+        "beta",
+        "gamma"
+      ]
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 1095,
+    "expected": "alpha beta gamma",
+    "template": "{{ array | where: nil | join: ' ' }}",
+    "assigns": {
+      "array": [
+        "alpha",
+        "beta",
+        "gamma"
       ]
     }
   },
@@ -1302,6 +2275,134 @@ __DATA__
           "ok": true
         }
       ]
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 1303,
+    "expected": "0.6",
+    "template": "{{ input | sum }}",
+    "assigns": {
+      "input": [
+        0.1,
+        0.2,
+        0.3
+      ]
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 1315,
+    "expected": "0.6",
+    "template": "{{ input | sum }}",
+    "assigns": {
+      "input": [
+        0.1,
+        "0.2",
+        "0.3"
+      ]
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 1321,
+    "expected": "-0.4",
+    "template": "{{ input | sum }}",
+    "assigns": {
+      "input": [
+        0.1,
+        -0.2,
+        -0.3
+      ]
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 1330,
+    "expected": "0",
+    "template": "{{ input | sum }}",
+    "assigns": {
+      "input": [
+        {
+          "quantity": 1
+        },
+        {
+          "quantity": 0.2,
+          "weight": -0.3
+        },
+        {
+          "weight": 0.4
+        }
+      ]
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 1331,
+    "expected": "1.2",
+    "template": "{{ input | sum: 'quantity' }}",
+    "assigns": {
+      "input": [
+        {
+          "quantity": 1
+        },
+        {
+          "quantity": 0.2,
+          "weight": -0.3
+        },
+        {
+          "weight": 0.4
+        }
+      ]
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 1332,
+    "expected": "0.1",
+    "template": "{{ input | sum: 'weight' }}",
+    "assigns": {
+      "input": [
+        {
+          "quantity": 1
+        },
+        {
+          "quantity": 0.2,
+          "weight": -0.3
+        },
+        {
+          "weight": 0.4
+        }
+      ]
+    }
+  },
+  {
+    "file": "test/integration/standard_filter_test.rb",
+    "line": 1333,
+    "expected": "0",
+    "template": "{{ input | sum: 'subtotal' }}",
+    "assigns": {
+      "input": [
+        {
+          "quantity": 1
+        },
+        {
+          "quantity": 0.2,
+          "weight": -0.3
+        },
+        {
+          "weight": 0.4
+        }
+      ]
+    }
+  },
+  {
+    "file": "test/integration/tags/break_tag_test.rb",
+    "line": 15,
+    "expected": "before",
+    "template": "before{% break %}after",
+    "assigns": {
+      "i": 1
     }
   },
   {
@@ -1393,6 +2494,15 @@ __DATA__
     }
   },
   {
+    "file": "test/integration/tags/echo_test.rb",
+    "line": 9,
+    "expected": "BAR",
+    "template": "{%- echo variable-name | upcase -%}\n",
+    "assigns": {
+      "variable-name": "bar"
+    }
+  },
+  {
     "file": "test/integration/tags/for_tag_test.rb",
     "line": 15,
     "expected": " yo  yo  yo  yo ",
@@ -1473,6 +2583,15 @@ __DATA__
     "expected": " 1  2  3 ",
     "template": "{%for item in (1..3) %} {{item}} {%endfor%}",
     "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/for_tag_test.rb",
+    "line": 48,
+    "expected": " 0  1  2  3 ",
+    "template": "{% for item in (a..3) %} {{item}} {% endfor %}",
+    "assigns": {
+      "a": "invalid integer"
     }
   },
   {
@@ -1645,6 +2764,32 @@ __DATA__
   },
   {
     "file": "test/integration/tags/for_tag_test.rb",
+    "line": 85,
+    "expected": " true  false  false ",
+    "template": "{%for item in array%} {{forloop.first}} {%endfor%}",
+    "assigns": {
+      "array": [
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "file": "test/integration/tags/for_tag_test.rb",
+    "line": 86,
+    "expected": " false  false  true ",
+    "template": "{%for item in array%} {{forloop.last}} {%endfor%}",
+    "assigns": {
+      "array": [
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "file": "test/integration/tags/for_tag_test.rb",
     "line": 91,
     "expected": "+--",
     "template": "{%for item in array%}{% if forloop.first %}+{% else %}-{% endif %}{%endfor%}",
@@ -1751,6 +2896,46 @@ __DATA__
   },
   {
     "file": "test/integration/tags/for_tag_test.rb",
+    "line": 109,
+    "expected": "3456",
+    "template": "{%for i in array limit: 4 offset: 2 %}{{ i }}{%endfor%}",
+    "assigns": {
+      "array": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        0
+      ]
+    }
+  },
+  {
+    "file": "test/integration/tags/for_tag_test.rb",
+    "line": 110,
+    "expected": "3456",
+    "template": "{%for i in array, limit: 4, offset: 2 %}{{ i }}{%endfor%}",
+    "assigns": {
+      "array": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        0
+      ]
+    }
+  },
+  {
+    "file": "test/integration/tags/for_tag_test.rb",
     "line": 151,
     "expected": "123456",
     "template": "{%for item in array%}{%for i in item%}{{ i }}{%endfor%}{%endfor%}",
@@ -1789,6 +2974,94 @@ __DATA__
         9,
         0
       ]
+    }
+  },
+  {
+    "file": "test/integration/tags/for_tag_test.rb",
+    "line": 175,
+    "expected": "      123\n      next\n      456\n      next\n      789\n",
+    "template": "      {%for i in array.items limit: 3 %}{{i}}{%endfor%}\n      next\n      {%for i in array.items offset:continue limit: 3 %}{{i}}{%endfor%}\n      next\n      {%for i in array.items offset:continue limit: 3 %}{{i}}{%endfor%}\n",
+    "assigns": {
+      "array": {
+        "items": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          0
+        ]
+      }
+    }
+  },
+  {
+    "file": "test/integration/tags/for_tag_test.rb",
+    "line": 194,
+    "expected": "      123\n      next\n      456\n      next\n      7\n",
+    "template": "      {%for i in array.items limit:3 %}{{i}}{%endfor%}\n      next\n      {%for i in array.items offset:continue limit:3 %}{{i}}{%endfor%}\n      next\n      {%for i in array.items offset:continue limit:1 %}{{i}}{%endfor%}\n",
+    "assigns": {
+      "array": {
+        "items": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          0
+        ]
+      }
+    }
+  },
+  {
+    "file": "test/integration/tags/for_tag_test.rb",
+    "line": 213,
+    "expected": "      123\n      next\n      456\n      next\n      7890\n",
+    "template": "      {%for i in array.items limit:3 %}{{i}}{%endfor%}\n      next\n      {%for i in array.items offset:continue limit:3 %}{{i}}{%endfor%}\n      next\n      {%for i in array.items offset:continue limit:1000 %}{{i}}{%endfor%}\n",
+    "assigns": {
+      "array": {
+        "items": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          0
+        ]
+      }
+    }
+  },
+  {
+    "file": "test/integration/tags/for_tag_test.rb",
+    "line": 228,
+    "expected": "123\n      next\n      456\n      next\n      ",
+    "template": "{%for i in array.items limit:3 %}{{i}}{%endfor%}\n      next\n      {%for i in array.items offset:continue limit:3 %}{{i}}{%endfor%}\n      next\n      {%for i in array.items offset:continue limit:3 offset:1000 %}{{i}}{%endfor%}",
+    "assigns": {
+      "array": {
+        "items": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          0
+        ]
+      }
     }
   },
   {
@@ -2062,6 +3335,35 @@ __DATA__
   },
   {
     "file": "test/integration/tags/for_tag_test.rb",
+    "line": 344,
+    "expected": "val-string-1-1-0-1-0-true-true-test string",
+    "template": "{%for val in string%}{{forloop.name}}-{{forloop.index}}-{{forloop.length}}-{{forloop.index0}}-{{forloop.rindex}}-{{forloop.rindex0}}-{{forloop.first}}-{{forloop.last}}-{{val}}{%endfor%}",
+    "assigns": {
+      "string": "test string"
+    }
+  },
+  {
+    "file": "test/integration/tags/for_tag_test.rb",
+    "line": 361,
+    "expected": "1.1 1.2 1.3 2.1 2.2 2.3 ",
+    "template": "{% for inner in outer %}{% for k in inner %}{{ forloop.parentloop.index }}.{{ forloop.index }} {% endfor %}{% endfor %}",
+    "assigns": {
+      "outer": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ]
+    }
+  },
+  {
+    "file": "test/integration/tags/for_tag_test.rb",
     "line": 371,
     "expected": ".1 .2 ",
     "template": "{% for inner in outer %}{{ forloop.parentloop.index }}.{{ forloop.index }} {% endfor %}",
@@ -2086,6 +3388,15 @@ __DATA__
     "expected": "oo",
     "template": "{% for a in (1..2) %}o{% for b in empty %}{% endfor %}{% endfor %}",
     "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/for_tag_test.rb",
+    "line": 385,
+    "expected": "",
+    "template": "{% for char in characters %}I WILL NOT BE OUTPUT{% endfor %}",
+    "assigns": {
+      "characters": ""
     }
   },
   {
@@ -2147,6 +3458,14 @@ __DATA__
     "line": 18,
     "expected": " NO ",
     "template": "{% assign v = false %}{% if v %} YES {% else %} NO {% endif %}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/if_else_tag_test.rb",
+    "line": 19,
+    "expected": " YES ",
+    "template": "{% assign v = nil %}{% if v == nil %} YES {% else %} NO {% endif %}",
     "assigns": {
     }
   },
@@ -2273,6 +3592,21 @@ __DATA__
     "assigns": {
       "a": true,
       "b": true
+    }
+  },
+  {
+    "file": "test/integration/tags/if_else_tag_test.rb",
+    "line": 51,
+    "expected": " YES ",
+    "template": "{% if a == 'and' and b == 'or' and c == 'foo and bar' and d == 'bar or baz' and e == 'foo' and foo and bar %} YES {% endif %}",
+    "assigns": {
+      "a": "and",
+      "b": "or",
+      "c": "foo and bar",
+      "d": "bar or baz",
+      "e": "foo",
+      "foo": true,
+      "bar": true
     }
   },
   {
@@ -2683,6 +4017,38 @@ __DATA__
   },
   {
     "file": "test/integration/tags/if_else_tag_test.rb",
+    "line": 125,
+    "expected": "",
+    "template": "{% if null >= 10 %} NO {% endif %}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/if_else_tag_test.rb",
+    "line": 126,
+    "expected": "",
+    "template": "{% if null > 10 %} NO {% endif %}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/if_else_tag_test.rb",
+    "line": 128,
+    "expected": "",
+    "template": "{% if 10 < null %} NO {% endif %}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/if_else_tag_test.rb",
+    "line": 129,
+    "expected": "",
+    "template": "{% if 10 <= null %} NO {% endif %}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/if_else_tag_test.rb",
     "line": 130,
     "expected": "",
     "template": "{% if 10 >= null %} NO {% endif %}",
@@ -2754,6 +4120,14 @@ __DATA__
     }
   },
   {
+    "file": "test/integration/tags/if_else_tag_test.rb",
+    "line": 164,
+    "expected": "yes",
+    "template": "{% if 'gnomeslab-and-or-liquid' contains 'gnomeslab-and-or-liquid' %}yes{% endif %}",
+    "assigns": {
+    }
+  },
+  {
     "file": "test/integration/tags/include_tag_test.rb",
     "line": 375,
     "expected": "1",
@@ -2811,6 +4185,14 @@ __DATA__
   },
   {
     "file": "test/integration/tags/inline_comment_test.rb",
+    "line": 20,
+    "expected": "Hey there, how are you doing today?",
+    "template": "{%- liquid\n  # This is how you'd write a block comment in a liquid tag.\n  # It looks a lot like what you'd have in ruby.\n\n  # You can use it as inline documentation in your\n  # liquid blocks to explain why you're doing something.\n  echo \"Hey there, \"\n\n  # It won't affect the output.\n  echo \"how are you doing today?\"\n-%}\n",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/inline_comment_test.rb",
     "line": 36,
     "expected": "",
     "template": "{%-\n  # That kind of block comment is also allowed.\n  # It would only be a stylistic difference.\n\n  # Much like JavaScript's /* */ comments and their\n  # leading * on new lines.\n-%}\n",
@@ -2835,10 +4217,90 @@ __DATA__
   },
   {
     "file": "test/integration/tags/liquid_tag_test.rb",
+    "line": 9,
+    "expected": "1 2 3",
+    "template": "{%- liquid\n  echo array | join: \" \"\n-%}\n",
+    "assigns": {
+      "array": [
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "file": "test/integration/tags/liquid_tag_test.rb",
+    "line": 15,
+    "expected": "1 2 3",
+    "template": "{%- liquid\n  for value in array\n    echo value\n    unless forloop.last\n      echo \" \"\n    endunless\n  endfor\n-%}\n",
+    "assigns": {
+      "array": [
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "file": "test/integration/tags/liquid_tag_test.rb",
+    "line": 26,
+    "expected": "4 8 12 6",
+    "template": "{%- liquid\n  for value in array\n    assign double_value = value | times: 2\n    echo double_value | times: 2\n    unless forloop.last\n      echo \" \"\n    endunless\n  endfor\n\n  echo \" \"\n  echo double_value\n-%}\n",
+    "assigns": {
+      "array": [
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "file": "test/integration/tags/liquid_tag_test.rb",
+    "line": 41,
+    "expected": "abc",
+    "template": "{%- liquid echo \"a\" -%}\nb\n{%- liquid echo \"c\" -%}\n",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/liquid_tag_test.rb",
+    "line": 85,
+    "expected": "good",
+    "template": "{%- if true %}\n  {%- liquid\n    echo \"good\"\n  %}\n{%- endif -%}\n",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/liquid_tag_test.rb",
     "line": 112,
     "expected": "{% liquid echo 'test' %}\n",
     "template": "{% raw %}{% liquid echo 'test' %}{% endraw %}\n",
     "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/liquid_tag_test.rb",
+    "line": 118,
+    "expected": "good",
+    "template": "{%- liquid\n  liquid\n    if true\n      echo \"good\"\n    endif\n-%}\n",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/liquid_tag_test.rb",
+    "line": 129,
+    "expected": "good",
+    "template": "{%- liquid liquid liquid echo \"good\" -%}\n",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/liquid_tag_test.rb",
+    "line": 135,
+    "expected": "liquid",
+    "template": "{%- liquid liquid liquid echo liquid -%}\n",
+    "assigns": {
+      "liquid": "liquid"
     }
   },
   {
@@ -3160,6 +4622,19 @@ __DATA__
     "template": "a-b:{{a-b}} {%assign a-b = 2 %}a-b:{{a-b}}",
     "assigns": {
       "a-b": "1"
+    }
+  },
+  {
+    "file": "test/integration/tags/standard_tag_test.rb",
+    "line": 66,
+    "expected": "var2: 1",
+    "template": "{%assign var2 = var[\"a:b c\"].paged %}var2: {{var2}}",
+    "assigns": {
+      "var": {
+        "a:b c": {
+          "paged": "1"
+        }
+      }
     }
   },
   {
@@ -3547,6 +5022,15 @@ __DATA__
   },
   {
     "file": "test/integration/tags/standard_tag_test.rb",
+    "line": 242,
+    "expected": " its 1 or 2 or 3 ",
+    "template": "{% case condition %}{% when 1 or \"string\" or null %} its 1 or 2 or 3 {% when 4 %} its 4 {% endcase %}",
+    "assigns": {
+      "condition": null
+    }
+  },
+  {
+    "file": "test/integration/tags/standard_tag_test.rb",
     "line": 243,
     "expected": "",
     "template": "{% case condition %}{% when 1 or \"string\" or null %} its 1 or 2 or 3 {% when 4 %} its 4 {% endcase %}",
@@ -3615,6 +5099,15 @@ __DATA__
     "template": "{% case condition %}{% when 1, \"string\", null %} its 1 or 2 or 3 {% when 4 %} its 4 {% endcase %}",
     "assigns": {
       "condition": "string"
+    }
+  },
+  {
+    "file": "test/integration/tags/standard_tag_test.rb",
+    "line": 257,
+    "expected": " its 1 or 2 or 3 ",
+    "template": "{% case condition %}{% when 1, \"string\", null %} its 1 or 2 or 3 {% when 4 %} its 4 {% endcase %}",
+    "assigns": {
+      "condition": null
     }
   },
   {
@@ -3701,6 +5194,14 @@ __DATA__
   },
   {
     "file": "test/integration/tags/standard_tag_test.rb",
+    "line": 300,
+    "expected": "text-align: left text-align: right",
+    "template": "{%cycle \"text-align: left\", \"text-align: right\" %} {%cycle \"text-align: left\", \"text-align: right\"%}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/standard_tag_test.rb",
     "line": 307,
     "expected": "1 2 1 1 2 3 1",
     "template": "{%cycle 1,2%} {%cycle 1,2%} {%cycle 1,2%} {%cycle 1,2,3%} {%cycle 1,2,3%} {%cycle 1,2,3%} {%cycle 1,2,3%}",
@@ -3741,6 +5242,20 @@ __DATA__
   },
   {
     "file": "test/integration/tags/standard_tag_test.rb",
+    "line": 336,
+    "expected": "hash has 4 elements",
+    "template": "hash has {{ hash.size }} elements",
+    "assigns": {
+      "hash": {
+        "a": 1,
+        "b": 2,
+        "c": 3,
+        "d": 4
+      }
+    }
+  },
+  {
+    "file": "test/integration/tags/standard_tag_test.rb",
     "line": 340,
     "expected": "",
     "template": "{% if true == empty %}?{% endif %}",
@@ -3769,6 +5284,36 @@ __DATA__
     "expected": "",
     "template": "{% if null == true %}?{% endif %}",
     "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/standard_tag_test.rb",
+    "line": 348,
+    "expected": "123",
+    "template": "{%for item in array%}{%ifchanged%}{{item}}{% endifchanged %}{%endfor%}",
+    "assigns": {
+      "array": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        3
+      ]
+    }
+  },
+  {
+    "file": "test/integration/tags/standard_tag_test.rb",
+    "line": 351,
+    "expected": "1",
+    "template": "{%for item in array%}{%ifchanged%}{{item}}{% endifchanged %}{%endfor%}",
+    "assigns": {
+      "array": [
+        1,
+        1,
+        1,
+        1
+      ]
     }
   },
   {
@@ -3821,9 +5366,33 @@ __DATA__
   },
   {
     "file": "test/integration/tags/statements_test.rb",
+    "line": 35,
+    "expected": "  true  ",
+    "template": " {% if 0 <= 0 %} true {% else %} false {% endif %} ",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/statements_test.rb",
     "line": 40,
     "expected": "  false  ",
     "template": " {% if null <= 0 %} true {% else %} false {% endif %} ",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/statements_test.rb",
+    "line": 43,
+    "expected": "  false  ",
+    "template": " {% if 0 <= null %} true {% else %} false {% endif %} ",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/statements_test.rb",
+    "line": 48,
+    "expected": "  true  ",
+    "template": " {% if 0 >= 0 %} true {% else %} false {% endif %} ",
     "assigns": {
     }
   },
@@ -3881,6 +5450,17 @@ __DATA__
   },
   {
     "file": "test/integration/tags/statements_test.rb",
+    "line": 90,
+    "expected": "  true  ",
+    "template": " {% if array == empty %} true {% else %} false {% endif %} ",
+    "assigns": {
+      "array": [
+
+      ]
+    }
+  },
+  {
+    "file": "test/integration/tags/statements_test.rb",
     "line": 95,
     "expected": "  false  ",
     "template": " {% if array == empty %} true {% else %} false {% endif %} ",
@@ -3890,6 +5470,24 @@ __DATA__
         2,
         3
       ]
+    }
+  },
+  {
+    "file": "test/integration/tags/statements_test.rb",
+    "line": 100,
+    "expected": "  true  ",
+    "template": " {% if var == nil %} true {% else %} false {% endif %} ",
+    "assigns": {
+      "var": null
+    }
+  },
+  {
+    "file": "test/integration/tags/statements_test.rb",
+    "line": 103,
+    "expected": "  true  ",
+    "template": " {% if var == null %} true {% else %} false {% endif %} ",
+    "assigns": {
+      "var": null
     }
   },
   {
@@ -3908,6 +5506,219 @@ __DATA__
     "template": " {% if var != null %} true {% else %} false {% endif %} ",
     "assigns": {
       "var": 1
+    }
+  },
+  {
+    "file": "test/integration/tags/table_row_test.rb",
+    "line": 21,
+    "expected": "<tr class=\"row1\">\n<td class=\"col1\"> 1 </td><td class=\"col2\"> 2 </td><td class=\"col3\"> 3 </td></tr>\n<tr class=\"row2\"><td class=\"col1\"> 4 </td><td class=\"col2\"> 5 </td><td class=\"col3\"> 6 </td></tr>\n",
+    "template": "{% tablerow n in numbers cols:3%} {{n}} {% endtablerow %}",
+    "assigns": {
+      "numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    }
+  },
+  {
+    "file": "test/integration/tags/table_row_test.rb",
+    "line": 27,
+    "expected": "<tr class=\"row1\">\n</tr>\n",
+    "template": "{% tablerow n in numbers cols:3%} {{n}} {% endtablerow %}",
+    "assigns": {
+      "numbers": [
+
+      ]
+    }
+  },
+  {
+    "file": "test/integration/tags/table_row_test.rb",
+    "line": 35,
+    "expected": "<tr class=\"row1\">\n<td class=\"col1\"> 1 </td><td class=\"col2\"> 2 </td><td class=\"col3\"> 3 </td><td class=\"col4\"> 4 </td><td class=\"col5\"> 5 </td></tr>\n<tr class=\"row2\"><td class=\"col1\"> 6 </td></tr>\n",
+    "template": "{% tablerow n in numbers cols:5%} {{n}} {% endtablerow %}",
+    "assigns": {
+      "numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    }
+  },
+  {
+    "file": "test/integration/tags/table_row_test.rb",
+    "line": 43,
+    "expected": "<tr class=\"row1\">\n<td class=\"col1\">1</td><td class=\"col2\">2</td></tr>\n<tr class=\"row2\"><td class=\"col1\">1</td><td class=\"col2\">2</td></tr>\n<tr class=\"row3\"><td class=\"col1\">1</td><td class=\"col2\">2</td></tr>\n",
+    "template": "{% tablerow n in numbers cols:2%}{{tablerowloop.col}}{% endtablerow %}",
+    "assigns": {
+      "numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    }
+  },
+  {
+    "file": "test/integration/tags/table_row_test.rb",
+    "line": 51,
+    "expected": "<tr class=\"row1\">\n<td class=\"col1\"> 1 </td><td class=\"col2\"> 2 </td><td class=\"col3\"> 3 </td></tr>\n<tr class=\"row2\"><td class=\"col1\"> 4 </td><td class=\"col2\"> 5 </td><td class=\"col3\"> 6 </td></tr>\n",
+    "template": "{% tablerow n in collections.frontpage cols:3%} {{n}} {% endtablerow %}",
+    "assigns": {
+      "collections": {
+        "frontpage": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    }
+  },
+  {
+    "file": "test/integration/tags/table_row_test.rb",
+    "line": 56,
+    "expected": "<tr class=\"row1\">\n<td class=\"col1\"> 1 </td><td class=\"col2\"> 2 </td><td class=\"col3\"> 3 </td></tr>\n<tr class=\"row2\"><td class=\"col1\"> 4 </td><td class=\"col2\"> 5 </td><td class=\"col3\"> 6 </td></tr>\n",
+    "template": "{% tablerow n in collections['frontpage'] cols:3%} {{n}} {% endtablerow %}",
+    "assigns": {
+      "collections": {
+        "frontpage": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    }
+  },
+  {
+    "file": "test/integration/tags/table_row_test.rb",
+    "line": 72,
+    "expected": "<tr class=\"row1\">\n<td class=\"col1\"> 1 </td><td class=\"col2\"> 2 </td><td class=\"col3\"> 3 </td></tr>\n<tr class=\"row2\"><td class=\"col1\"> 4 </td><td class=\"col2\"> 5 </td><td class=\"col3\"> 6 </td></tr>\n",
+    "template": "{% tablerow n in numbers cols:3 offset:1 limit:6%} {{n}} {% endtablerow %}",
+    "assigns": {
+      "numbers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  },
+  {
+    "file": "test/integration/tags/table_row_test.rb",
+    "line": 80,
+    "expected": "<tr class=\"row1\">\n</tr>\n",
+    "template": "{% tablerow char in characters cols:3 %}I WILL NOT BE OUTPUT{% endtablerow %}",
+    "assigns": {
+      "characters": ""
+    }
+  },
+  {
+    "file": "test/integration/tags/table_row_test.rb",
+    "line": 93,
+    "expected": "<tr class=\"row1\">\n<td class=\"col1\">false</td><td class=\"col2\">false</td></tr>\n",
+    "template": "{% tablerow i in (1..2) cols:nil %}{{ tablerowloop.col_last }}{% endtablerow %}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/table_row_test.rb",
+    "line": 98,
+    "expected": "<tr class=\"row1\">\n<td class=\"col1\">false</td><td class=\"col2\">false</td></tr>\n",
+    "template": "{% tablerow i in (1..2) cols:var %}{{ tablerowloop.col_last }}{% endtablerow %}",
+    "assigns": {
+      "var": null
+    }
+  },
+  {
+    "file": "test/integration/tags/table_row_test.rb",
+    "line": 109,
+    "expected": "<tr class=\"row1\">\n</tr>\n",
+    "template": "{% tablerow i in (1..2) limit:nil %}{{ i }}{% endtablerow %}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/table_row_test.rb",
+    "line": 114,
+    "expected": "<tr class=\"row1\">\n</tr>\n",
+    "template": "{% tablerow i in (1..2) limit:var %}{{ i }}{% endtablerow %}",
+    "assigns": {
+      "var": null
+    }
+  },
+  {
+    "file": "test/integration/tags/table_row_test.rb",
+    "line": 127,
+    "expected": "<tr class=\"row1\">\n<td class=\"col1\">1:false</td><td class=\"col2\">2:true</td></tr>\n",
+    "template": "{% tablerow i in (1..2) offset:nil %}{{ i }}:{{ tablerowloop.col_last }}{% endtablerow %}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/table_row_test.rb",
+    "line": 132,
+    "expected": "<tr class=\"row1\">\n<td class=\"col1\">1:false</td><td class=\"col2\">2:true</td></tr>\n",
+    "template": "{% tablerow i in (1..2) offset:var %}{{ i }}:{{ tablerowloop.col_last }}{% endtablerow %}",
+    "assigns": {
+      "var": null
+    }
+  },
+  {
+    "file": "test/integration/tags/table_row_test.rb",
+    "line": 215,
+    "expected": "<tr class=\"row1\">\n<td class=\"col1\"> 1 </td></tr>\n",
+    "template": "{% tablerow n in (1..3) cols:2 %} {{n}} {% break %} {{n}} {% endtablerow %}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/table_row_test.rb",
+    "line": 220,
+    "expected": "<tr class=\"row1\">\n<td class=\"col1\"> 1 </td><td class=\"col2\"> 2 </td></tr>\n<tr class=\"row2\"><td class=\"col1\"> 3 </td></tr>\n",
+    "template": "{% tablerow n in (1..3) cols:2 %} {{n}} {% continue %} {{n}} {% endtablerow %}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/table_row_test.rb",
+    "line": 256,
+    "expected": "<tr class=\"row1\">\n<td class=\"col1\"></td></tr>\nloop j=1\n<tr class=\"row1\">\n<td class=\"col1\"></td></tr>\nloop j=2\nloop i=1\n<tr class=\"row1\">\n<td class=\"col1\"></td></tr>\nloop j=1\n<tr class=\"row1\">\n<td class=\"col1\"></td></tr>\nloop j=2\nloop i=2\nafter loop\n",
+    "template": "{% for i in (1..2) -%}\n{% for j in (1..2) -%}\n{% tablerow k in (1..3) %}{% break %}{% endtablerow -%}\nloop j={{ j }}\n{% endfor -%}\nloop i={{ i }}\n{% endfor -%}\nafter loop\n",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/table_row_test.rb",
+    "line": 443,
+    "expected": "<tr class=\"row1\">\n<td class=\"col1\">1</td><td class=\"col2\">2</td><td class=\"col3\">3</td><td class=\"col4\">4</td><td class=\"col5\">5</td></tr>\n",
+    "template": "{% tablerow i in (1..5) invalid_attr: 10 %}{{ i }}{% endtablerow %}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/tags/table_row_test.rb",
+    "line": 460,
+    "expected": "<tr class=\"row1\">\n</tr>\n",
+    "template": "{% tablerow i in (1..5) limit: foo=>bar %}{{ i }}{% endtablerow %}",
+    "assigns": {
     }
   },
   {
@@ -4344,6 +6155,29 @@ __DATA__
   },
   {
     "file": "test/integration/variable_test.rb",
+    "line": 57,
+    "expected": "result",
+    "template": "{{ a[ 'b' ] }}",
+    "assigns": {
+      "a": {
+        "b": "result"
+      }
+    }
+  },
+  {
+    "file": "test/integration/variable_test.rb",
+    "line": 58,
+    "expected": "result",
+    "template": "{{ a[ self[ 'b' ] ] }}",
+    "assigns": {
+      "b": "c",
+      "a": {
+        "c": "result"
+      }
+    }
+  },
+  {
+    "file": "test/integration/variable_test.rb",
     "line": 62,
     "expected": "",
     "template": "{{ test }}",
@@ -4379,6 +6213,34 @@ __DATA__
   },
   {
     "file": "test/integration/variable_test.rb",
+    "line": 75,
+    "expected": "worked",
+    "template": "{{ test . test }}",
+    "assigns": {
+      "test": {
+        "test": "worked"
+      }
+    }
+  },
+  {
+    "file": "test/integration/variable_test.rb",
+    "line": 79,
+    "expected": "false",
+    "template": "{{ foo }}",
+    "assigns": {
+      "foo": false
+    }
+  },
+  {
+    "file": "test/integration/variable_test.rb",
+    "line": 80,
+    "expected": "false",
+    "template": "{{ false }}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/integration/variable_test.rb",
     "line": 84,
     "expected": "",
     "template": "{{ nil }}",
@@ -4408,6 +6270,26 @@ __DATA__
     "expected": "bar",
     "template": "{{ foo }}",
     "assigns": {
+      "foo": "bar"
+    }
+  },
+  {
+    "file": "test/integration/variable_test.rb",
+    "line": 138,
+    "expected": "bar",
+    "template": "{{ self[key] }}",
+    "assigns": {
+      "key": "foo",
+      "foo": "bar"
+    }
+  },
+  {
+    "file": "test/integration/variable_test.rb",
+    "line": 142,
+    "expected": "bar",
+    "template": "{{ self[key] }}",
+    "assigns": {
+      "key": "foo",
       "foo": "bar"
     }
   },
@@ -4482,6 +6364,27 @@ __DATA__
     "template": "{%- case x -%}\n  {%- when 2 or empty -%}\n    2 or empty\n  {%- else -%}\n    not 2 or empty\n{%- endcase -%}\n",
     "assigns": {
       "x": 2
+    }
+  },
+  {
+    "file": "test/unit/tags/case_tag_unit_test.rb",
+    "line": 97,
+    "expected": "2 or empty",
+    "template": "{%- case x -%}\n  {%- when 2 or empty -%}\n    2 or empty\n  {%- else -%}\n    not 2 or empty\n{%- endcase -%}\n",
+    "assigns": {
+      "x": {
+      }
+    }
+  },
+  {
+    "file": "test/unit/tags/case_tag_unit_test.rb",
+    "line": 98,
+    "expected": "2 or empty",
+    "template": "{%- case x -%}\n  {%- when 2 or empty -%}\n    2 or empty\n  {%- else -%}\n    not 2 or empty\n{%- endcase -%}\n",
+    "assigns": {
+      "x": [
+
+      ]
     }
   },
   {
@@ -4576,6 +6479,62 @@ __DATA__
     "line": 183,
     "expected": "Hello!",
     "template": "      {%- comment -%}123{%- endcomment -%}     Hello!",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/unit/tags/doc_tag_unit_test.rb",
+    "line": 166,
+    "expected": "Hello!",
+    "template": "      {%- doc -%}123{%- enddoc -%}Hello!",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/unit/tags/doc_tag_unit_test.rb",
+    "line": 167,
+    "expected": "Hello!",
+    "template": "{%- doc -%}123{%- enddoc -%}     Hello!",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/unit/tags/doc_tag_unit_test.rb",
+    "line": 168,
+    "expected": "Hello!",
+    "template": "      {%- doc -%}123{%- enddoc -%}     Hello!",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/unit/tags/doc_tag_unit_test.rb",
+    "line": 184,
+    "expected": "",
+    "template": "{% doc %}123{% enddoc xyz %}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/unit/tags/doc_tag_unit_test.rb",
+    "line": 185,
+    "expected": "",
+    "template": "{% doc %}123{% enddoc\txyz %}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/unit/tags/doc_tag_unit_test.rb",
+    "line": 186,
+    "expected": "",
+    "template": "{% doc %}123{% enddoc\nxyz %}",
+    "assigns": {
+    }
+  },
+  {
+    "file": "test/unit/tags/doc_tag_unit_test.rb",
+    "line": 187,
+    "expected": "",
+    "template": "{% doc %}123{% enddoc\n   xyz  enddoc %}",
     "assigns": {
     }
   }
