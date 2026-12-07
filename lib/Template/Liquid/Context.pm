@@ -155,7 +155,7 @@ sub get {
 # return $s->get($1)->[$2] if $var =~ m'^(.+)\[(\d+)\]$'o; # array index  myvar[2]
     if ($var =~ m'^(.+)\[(\d+)\]$'o) {
 
-        #	    print STDERR "DEBUG:array index. var=$var. 1=$1,2=$2";
+        #           print STDERR "DEBUG:array index. var=$var. 1=$1,2=$2";
         my $arr = $s->get($1);
         return $arr->[$2] if $arr;
         return;    # return if nothing
@@ -164,7 +164,7 @@ sub get {
     # return $s->get($1)->{$2} if $var =~ m'^(.+)\[(.+)\]$'o;
     if ($var =~ m'^(.+)\[(.+)\]$'o) {
 
-        #	    print STDERR "DEBUG:obj property. var=$var. 1=$1,2=$2";
+        #           print STDERR "DEBUG:obj property. var=$var. 1=$1,2=$2";
         my $obj = $s->get($1);
         return $obj->{$2} if $obj;
         return;    # return if nothing

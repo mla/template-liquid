@@ -6,7 +6,7 @@ use warnings;
 sub import {
     Template::Liquid::register_filter(
         qw[
-            abs	append at_least at_most
+            abs append at_least at_most
             capitalize ceil compact concat
             date default divided_by downcase
             escape escape_once
@@ -96,8 +96,8 @@ sub append { my ($x, $y) = @_; return $x . (defined $y ? $y : ''); }
 
 Limits a number to a minimum value.
 
-	{{ 4 | at_least: 5 }} => 5
-	{{ 4 | at_least: 3 }} => 4
+        {{ 4 | at_least: 5 }} => 5
+        {{ 4 | at_least: 3 }} => 4
 
 =cut
 
@@ -110,8 +110,8 @@ sub at_least {
 
 Limits a number to a maximum value.
 
-	{{ 4 | at_most: 5 }} => 4
-	{{ 4 | at_most: 3 }} => 3
+        {{ 4 | at_most: 5 }} => 4
+        {{ 4 | at_most: 3 }} => 3
 
 =cut
 
@@ -162,10 +162,10 @@ The output of this template would look like this:
 
     - business
     - celebrities
-	-
+        -
     - lifestyle
     - sports
-	-
+        -
     - technology
 
 By using compact when we create our C<site_categories> array, we can remove all
@@ -266,7 +266,7 @@ Natural language dates are parsed by C<DateTime::Format::Natural>.
 To get the current time, pass the special word <"now"> (or C<"today">) to date:
 
   This page was last updated at {{ "now" | date: "%Y-%m-%d %H:%M" }}.
-	=> This page was last updated at 2019-09-19 17:48.
+        => This page was last updated at 2019-09-19 17:48.
 
 Note that the value will be the current time of when the page was last
 generated from the template, not when the page is presented to a user if
@@ -397,15 +397,15 @@ have anything to escape.
 sub escape {
     my ($x) = @_;
     $x =~ s/([^A-Za-z0-9\-\._~ \?])/
-		my $x = ord $1;
-		sprintf('&%s;',
-			$1 eq '&' ? 'amp' :
-			$1 eq '>' ? 'gt' :
-			$1 eq '<' ? 'lt'  :
-			$1 eq '"' ? 'quot'  :
-			$1 eq "'" ? '#39' :
-		"#$x")
-	/gei;
+                my $x = ord $1;
+                sprintf('&%s;',
+                        $1 eq '&' ? 'amp' :
+                        $1 eq '>' ? 'gt' :
+                        $1 eq '<' ? 'lt'  :
+                        $1 eq '"' ? 'quot'  :
+                        $1 eq "'" ? '#39' :
+                "#$x")
+        /gei;
     $x;
 }
 
@@ -423,14 +423,14 @@ strings that don't have anything to escape.
 sub escape_once {
     my ($x) = @_;
     $x =~ s/("|>|<|'|&(?!([a-z]+|(#\d+));))/
-		sprintf('&%s;',
-			$1 eq '&' ? 'amp' :
-			$1 eq '>' ? 'gt' :
-			$1 eq '<' ? 'lt'  :
-			$1 eq '"' ? 'quot'  :
-			$1 eq "'" ? '#39' :
-		"#$x;")
-	/gei;
+                sprintf('&%s;',
+                        $1 eq '&' ? 'amp' :
+                        $1 eq '>' ? 'gt' :
+                        $1 eq '<' ? 'lt'  :
+                        $1 eq '"' ? 'quot'  :
+                        $1 eq "'" ? '#39' :
+                "#$x;")
+        /gei;
     $x;
 }
 
@@ -774,10 +774,10 @@ argument, to that number of decimal places.
 
     {{ 4.6 | round }}        => 5
     {{ 4.3 | round }}        => 4
-	{{ 1.2 | round }}        => 1
+        {{ 1.2 | round }}        => 1
     {{ 2.7 | round }}        => 3
     {{ 4.5612 | round: 2 }}  => 4.56
-	{{ 183.357 | round: 2 }} => 183.36
+        {{ 183.357 | round: 2 }} => 183.36
 
 =cut
 

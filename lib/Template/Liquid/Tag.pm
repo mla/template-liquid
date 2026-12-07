@@ -169,7 +169,7 @@ Here's an example...
     sub new {
         my ($class, $args) = @_;
         raise Template::Liquid::Error {
-				   template => $s->{template},
+                                   template => $s->{template},
                    type     => 'Syntax',
                    message  => 'Missing argument list in ' . $args->{'markup'},
                    fatal    => 1
