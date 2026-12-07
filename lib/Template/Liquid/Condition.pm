@@ -1,5 +1,5 @@
 package Template::Liquid::Condition;
-our $VERSION = '1.0.23';
+our $VERSION = '1.0.23.1';
 require Template::Liquid::Error;
 use base 'Template::Liquid::Block';
 use strict;

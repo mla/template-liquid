@@ -1,5 +1,5 @@
 package Template::Liquid::Error;
-our $VERSION = '1.0.23';
+our $VERSION = '1.0.23.1';
 use strict;
 use warnings;
 sub message { return $_[0]->{'message'} }
