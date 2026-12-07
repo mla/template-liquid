@@ -46,7 +46,7 @@ sub render { }
 
 =begin stopwords
 
-Lütke jadedPixel
+LÃ¼tke jadedPixel
 
 =end stopwords
 

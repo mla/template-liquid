@@ -107,7 +107,7 @@ sub push_block {
 
 =begin stopwords
 
-Lütke jadedPixel
+LÃ¼tke jadedPixel
 
 =end stopwords
 

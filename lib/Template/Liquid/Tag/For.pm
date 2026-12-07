@@ -186,7 +186,7 @@ sub render {
 
 =begin stopwords
 
-Lütke jadedPixel iterable
+LÃ¼tke jadedPixel iterable
 
 =end stopwords
 

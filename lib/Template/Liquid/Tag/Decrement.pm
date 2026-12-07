@@ -18,7 +18,7 @@ sub _me        {'decrement'}
 
 =begin stopwords
 
-Lütke jadedPixel
+LÃ¼tke jadedPixel
 
 =end stopwords
 

@@ -69,7 +69,7 @@ sub render { join '', @{$_[0]{'nodelist'}} }
 
 =begin stopwords
 
-Lütke jadedPixel
+LÃ¼tke jadedPixel
 
 =end stopwords
 

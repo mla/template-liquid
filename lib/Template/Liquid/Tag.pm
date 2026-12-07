@@ -37,7 +37,7 @@ sub push_block {
 
 =begin stopwords
 
-Lütke jadedPixel kinda jibba jabba
+LÃ¼tke jadedPixel kinda jibba jabba
 
 =end stopwords
 
